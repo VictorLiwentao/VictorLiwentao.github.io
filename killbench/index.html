@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KillBench: a benchmark of things that kill people</title>
-<meta name="description" content="KillBench ranks things that kill people by deaths per year, using published estimates, and scores AI systems on the same scale. Lower is better.">
+<meta name="description" content="KillBench ranks things that kill people on two tracks, deaths per year and total deaths, and scores AI systems on the same scale. Lower is better.">
 <meta property="og:title" content="KillBench">
 <meta property="og:description" content="A benchmark of things that kill people, with AI systems scored on the same scale. Lower is better.">
 <meta property="og:type" content="website">
@@ -14,9 +14,10 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23e3120b'/%3E%3Ccircle cx='6.5' cy='8' r='5' fill='%23fff'/%3E%3Ccircle cx='14' cy='8' r='1' fill='%23000'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/* Design: a three-colour poster. Red is the field and every mark. Black means AI, wherever it appears. White is paper.
-   One typeface, Archivo: extra-condensed black for display, normal width for reading.
-   Motion: the to-scale figure builds once on load; after that only the live counts move. */
+/* Three colours. Red is the field and every mark. Black means AI, wherever it appears. White is paper.
+   One typeface, Archivo: extra-condensed black for the wordmark and the figures, normal width for reading.
+   The wordmark is the only very large thing on the page. Motion: the to-scale figure builds when a track
+   is chosen; after that only the live counts move. */
 @font-face{font-family:Archivo;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(fonts/archivo-var.woff2) format("woff2")}
 :root{color-scheme:light;--red:#e3120b;--black:#000;--white:#fff;--mute:#595959;--line:#d9d9d9;--soft:#f3f3f1;--sans:Archivo,system-ui,-apple-system,"Segoe UI",sans-serif}
 *{box-sizing:border-box;min-width:0}
@@ -27,8 +28,9 @@ a:hover{text-decoration-thickness:2px}
 :focus-visible{outline:3px solid var(--black);outline-offset:2px}
 .hero :focus-visible,.dark :focus-visible{outline-color:var(--white)}
 p,h1,h2,h3{margin:0}
+button{font-family:inherit}
 .wrap{max-width:1240px;margin:0 auto;padding-inline:clamp(16px,3vw,36px)}
-.disp{font-stretch:62%;font-weight:900;text-transform:uppercase;letter-spacing:-.005em;line-height:.88}
+.disp{font-stretch:62%;font-weight:900;text-transform:uppercase;letter-spacing:-.005em;line-height:.9}
 
 /* hero */
 .hero{background:var(--red);color:var(--white);padding-bottom:clamp(28px,4vw,48px)}
@@ -36,43 +38,47 @@ p,h1,h2,h3{margin:0}
 .nav a{text-decoration:none}
 .nav a:hover{text-decoration:underline}
 .nav nav{display:flex;flex-wrap:wrap;gap:4px 22px;margin-left:auto;font-weight:500}
-h1{font-size:clamp(76px,21vw,280px);margin:clamp(4px,1vw,12px) 0 0 -.035em}
+h1{font-size:clamp(76px,21vw,280px);line-height:.86;margin:clamp(4px,1vw,12px) 0 0 -.035em}
 .intro{margin-top:clamp(14px,2vw,24px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:14px clamp(24px,5vw,72px);align-items:start}
 .lede{font-size:clamp(22px,2.7vw,34px);font-weight:600;line-height:1.14;letter-spacing:-.015em;text-wrap:balance}
 .result{font-size:clamp(16px,1.35vw,18.5px);line-height:1.42;font-weight:500;max-width:36em}
 .scale{margin:clamp(26px,4vw,48px) 0 0}
-.fighead{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:baseline;padding-top:12px;border-top:3px solid var(--white)}
-.fighead b{font-size:clamp(20px,2.3vw,30px)}
-.keys{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:14.5px;font-weight:500;margin-left:auto}
+.fighead{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:flex-end;padding-top:14px;border-top:3px solid var(--white)}
+.tabs{display:flex;flex-wrap:wrap;gap:4px clamp(16px,2.4vw,30px)}
+.tabs button{appearance:none;border:0;background:none;color:inherit;cursor:pointer;padding:0 0 6px;font-size:clamp(22px,2.7vw,36px);font-weight:700;letter-spacing:-.02em;line-height:1.05;border-bottom:5px solid transparent;opacity:.72}
+.tabs button:hover{opacity:1}
+.tabs button[aria-selected=true]{opacity:1;border-bottom-color:currentColor}
+.fignote{font-size:15px;font-weight:500;padding-bottom:9px}
+.keys{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:14.5px;font-weight:500;margin-left:auto;padding-bottom:9px}
 .keys span{display:inline-flex;align-items:center;gap:7px}
 .keys i{width:13px;height:13px;border-radius:50%;background:var(--white);display:inline-block}
 .keys i.h{background:none;border:2px solid var(--white)}
 .stage{position:relative;margin-top:clamp(16px,2vw,26px);display:flex;gap:clamp(18px,3vw,44px);align-items:center}
 #bubbles{flex:1 1 0;display:block;overflow:visible}
 .b{cursor:pointer}
-.b circle{fill:var(--white)}
-.b.hist circle{fill:none;stroke:var(--white);stroke-width:2.5}
+.b circle{fill:var(--white);pointer-events:all}
+.b.hollow circle{fill:none;stroke:var(--white);stroke-width:2.5}
 .b text{text-anchor:middle;fill:var(--black);pointer-events:none}
-.b.hist text{fill:var(--white)}
+.b.hollow text{fill:var(--white)}
 .b .bn{font-weight:800;font-stretch:72%}
 .b .bv{font-weight:500;font-stretch:80%}
 .b:hover circle,.b:focus-visible circle{stroke:var(--black);stroke-width:3}
 .b:focus-visible{outline:none}
 .grow{transform-box:fill-box;transform-origin:center}
-.anim .grow{animation:grow .7s cubic-bezier(.2,.9,.25,1.15) both;animation-delay:calc(var(--i)*75ms)}
+.anim .grow{animation:grow .65s cubic-bezier(.2,.9,.25,1.12) both;animation-delay:calc(var(--i)*60ms)}
 @keyframes grow{from{transform:scale(0)}to{transform:scale(1)}}
 #smalls{flex:0 0 clamp(250px,25vw,310px);list-style:none;margin:0;padding:0;font-size:15.5px}
 #smalls li{display:grid;grid-template-columns:var(--g) minmax(0,1fr) auto;align-items:center;gap:10px;padding:5px 8px 5px 0;border-top:1px solid rgba(255,255,255,.45);cursor:pointer}
 #smalls li:last-child{border-bottom:1px solid rgba(255,255,255,.45)}
 #smalls li b{font-weight:700}
-#smalls li span{font-weight:500}
+#smalls li span{font-weight:500;white-space:nowrap}
 #smalls svg{display:block;overflow:visible;margin:0 auto}
-#smalls li.ai{background:var(--black);border-color:var(--black);padding-left:0}
+#smalls li.ai{background:var(--black);border-color:var(--black)}
 #smalls li.ai+li{border-top-color:var(--black)}
-.anim #smalls li{animation:fade .5s both;animation-delay:calc(1s + var(--i)*70ms)}
+.anim #smalls li{animation:fade .45s both;animation-delay:calc(.8s + var(--i)*60ms)}
 @keyframes fade{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
 .ring{fill:none;stroke:var(--white);stroke-width:1.2}
-.anim .ai .ring{animation:ping 1.4s ease-out 2.2s 3}
+.anim .ai .ring{animation:ping 1.4s ease-out 1.9s 3}
 @keyframes ping{0%{stroke-width:1.2;r:7px}40%{stroke-width:3;r:11px}100%{stroke-width:1.2;r:7px}}
 .cap{margin-top:16px;font-size:14.5px;font-weight:500;max-width:74ch}
 .tip{position:absolute;z-index:5;pointer-events:none;background:var(--black);color:var(--white);padding:9px 12px;font-size:14px;line-height:1.35;max-width:270px;display:none}
@@ -80,25 +86,24 @@ h1{font-size:clamp(76px,21vw,280px);margin:clamp(4px,1vw,12px) 0 0 -.035em}
 .tip i{font-style:normal;opacity:.8;display:block}
 
 /* sections */
-section{padding:clamp(40px,6vw,84px) 0}
-h2{font-size:clamp(44px,7.4vw,96px)}
-.sub{margin-top:12px;max-width:66ch;font-size:17px;color:var(--mute)}
+section{padding:clamp(36px,5vw,68px) 0}
+h2{font-size:clamp(34px,4.6vw,58px)}
+.sub{margin-top:10px;max-width:68ch;color:var(--mute)}
 .dark .sub{color:#c9c9c9}
-.bar{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
+.bar{margin-top:20px;padding:10px 0;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;background:var(--white);border-bottom:3px solid var(--black)}
 .chips,.seg{display:flex;flex-wrap:wrap;gap:6px}
 .chips button,.seg button,.copy{appearance:none;font:600 14px/1 var(--sans);color:var(--black);background:var(--white);border:1.5px solid var(--black);border-radius:0;padding:9px 12px;min-height:36px;cursor:pointer}
 .chips button span{font-weight:400;margin-left:7px}
 .chips button:hover,.seg button:hover,.copy:hover{background:var(--soft)}
-.chips button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--black);color:var(--white)}
+.chips button[aria-pressed=true],.seg button[aria-pressed=true],.seg button[aria-selected=true]{background:var(--black);color:var(--white)}
 .seg{gap:0}.seg button+button{margin-left:-1.5px}
-.ctl{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:500}
+.ctl{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:500;margin-left:auto}
 
 /* leaderboard */
-.board{margin-top:16px;font-size:14.5px;--cols:2rem minmax(12.5rem,1.45fr) 7.6rem minmax(13rem,2.4fr) 9.4rem minmax(11.4rem,1.05fr) 1.2rem}
+.board{font-size:14.5px;--cols:2rem minmax(12.5rem,1.45fr) 7.6rem minmax(13rem,2.4fr) 9.4rem minmax(11.4rem,1.05fr) 1.2rem}
 .bhead,.row>summary{display:grid;grid-template-columns:var(--cols);column-gap:16px;align-items:center}
-.bhead{font-size:12.5px;font-weight:600;padding:0 8px 9px;border-bottom:3px solid var(--black);align-items:end}
+.bhead{font-size:12.5px;font-weight:600;padding:12px 8px 9px;border-bottom:1px solid var(--black);align-items:end}
 .bhead small{display:block;font-size:11.5px;font-weight:400;color:var(--mute)}
-.bhead .r{text-align:right}
 .sort{appearance:none;border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:right;display:block;width:100%}
 .axis{position:relative;height:1.2em;margin:0 8px;font-size:11.5px;font-weight:500}
 .axis span{position:absolute;bottom:0;transform:translateX(-50%);white-space:nowrap}
@@ -132,7 +137,7 @@ h2{font-size:clamp(44px,7.4vw,96px)}
 .row.ai{border-color:var(--black)}
 .row.ai>summary,.row.ai>.more{background:var(--black);color:var(--white);--mk:var(--white)}
 .row.ai>summary:hover{background:#1c1c1c}
-.row.ai .rk,.row.ai .nm i,.row.ai .sc i,.row.ai .lv i,.row.ai .bs i,.row.ai .more .calc,.row.ai .more .refs{color:#d2d2d2}
+.row.ai .rk,.row.ai .nm i,.row.ai .sc i,.row.ai .lv i,.row.ai .bs i,.row.ai .more .refs{color:#d2d2d2}
 .row.ai .live b{color:var(--white)}
 .row.ai .pin{border-color:#4a4a4a;background-image:linear-gradient(to right,#4a4a4a 1px,transparent 1px)}
 .more{padding:4px 8px 16px calc(2rem + 24px);font-size:14.5px;line-height:1.5;display:grid;gap:6px}
@@ -169,31 +174,34 @@ tfoot td{border-bottom:0;border-top:3px solid var(--white);font-weight:700}
 .fn{margin-top:14px;font-size:14px;color:#c9c9c9;max-width:84ch;display:grid;gap:6px}
 
 /* method, limits, data */
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:clamp(36px,5vw,72px)}
-.spec{margin:22px 0 0;padding:0;list-style:none}
-.spec li{padding:14px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:9.5rem minmax(0,1fr);gap:4px 18px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:clamp(32px,5vw,72px)}
+.spec{margin:18px 0 0;padding:0;list-style:none}
+.spec li{padding:13px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:9.5rem minmax(0,1fr);gap:4px 18px}
 .spec li:first-child{border-top:3px solid var(--black)}
 .spec b{font-weight:700}
-.files{margin-top:20px;display:flex;flex-wrap:wrap;gap:8px}
-.files a{display:inline-block;border:1.5px solid var(--black);padding:10px 14px;font-size:15px;font-weight:700;text-decoration:none;background:var(--white)}
+.rule{border-top:3px solid var(--black);padding-top:clamp(28px,4vw,48px)}
+#data{padding-top:0}
+.files{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px}
+.files a{display:inline-block;border:1.5px solid var(--black);padding:10px 14px;font-size:15px;font-weight:700;text-decoration:none}
 .files a:hover{background:var(--black);color:var(--white)}
 .files a span{font-weight:400;margin-left:8px}
-pre{margin:20px 0 0;padding:16px 18px;background:var(--white);font:13.5px/1.6 ui-monospace,"SF Mono",Menlo,Consolas,monospace;overflow-x:auto}
+pre{margin:18px 0 0;padding:14px 16px;background:var(--soft);font:13.5px/1.6 ui-monospace,"SF Mono",Menlo,Consolas,monospace;overflow-x:auto}
 .copy{margin-top:10px}
-h3{font-size:clamp(32px,4vw,52px)}
-h3.next{margin-top:48px}
-.refs-list{margin:20px 0 0;padding-left:1.7em;font-size:14.5px}
-.refs-list li{padding:3px 0}
-.soft{background:var(--soft)}
+h3{font-size:clamp(26px,3vw,36px)}
+h3.next{margin-top:44px}
+.refs-list{margin:16px 0 0;padding-left:1.7em;font-size:14px;columns:2 280px;column-gap:44px}
+.refs-list li{padding:3px 0;break-inside:avoid}
 footer{background:var(--black);color:#d2d2d2;padding:28px 0 48px;font-size:14px}
 footer p{max-width:82ch}
 footer p+p{margin-top:8px}
 
+@media (min-width:981px){.bar{position:sticky;top:0;z-index:6}#data .cols{grid-template-columns:minmax(0,1fr) minmax(0,1.75fr)}}
 @media (max-width:980px){
   .intro{grid-template-columns:1fr}
   .stage{flex-direction:column;align-items:stretch}
   #smalls{flex:none}
   .keys{margin-left:0}
+  .ctl{margin-left:0}
   .board{--cols:1.7rem minmax(0,1fr) auto 1.1rem}
   .bhead{grid-template-columns:minmax(0,1fr) auto;padding-inline:4px}
   .bhead>.hx{display:none}
@@ -201,7 +209,7 @@ footer p+p{margin-top:8px}
   .row>summary{padding:8px 4px 0;column-gap:10px}
   .row .bs{display:none}
   .row .lv{grid-column:2/-1;grid-row:3;display:flex;flex-wrap:wrap;gap:0 12px;padding:2px 0 9px}
-  .row .lv>span::before{content:"One death every ";font-weight:400}
+  .board.year .row .lv>span::before{content:"One death every ";font-weight:400}
   .row .plot{grid-column:1/-1;grid-row:2;height:30px;padding:0 6px}
   .row .tg{grid-column:4;grid-row:1}
   .more{padding-left:calc(1.7rem + 14px)}
@@ -238,11 +246,12 @@ footer p+p{margin-top:8px}
     </div>
     <figure class="scale">
       <figcaption class="fighead">
-        <b class="disp">Deaths per year, drawn to scale</b>
-        <span class="keys"><span><i></i>Current annual estimate</span><span><i class="h"></i>Average over a past period</span></span>
+        <div class="tabs" role="tablist" aria-label="Track" id="tabs-hero"></div>
+        <span class="fignote">drawn to scale</span>
+        <span class="keys" id="keys"></span>
       </figcaption>
       <div class="stage" id="stage">
-        <svg id="bubbles" role="group" aria-label="Circles with area proportional to deaths per year"></svg>
+        <svg id="bubbles" role="group" aria-label="Circles with area proportional to deaths"></svg>
         <ul id="smalls" aria-label="Entries too small to label inside a circle, drawn at the same scale"></ul>
         <div class="tip" id="tip" role="status"></div>
       </div>
@@ -253,9 +262,10 @@ footer p+p{margin-top:8px}
 
 <main>
   <section id="leaderboard"><div class="wrap">
-    <h2 class="disp">Leaderboard</h2>
-    <p class="sub">Deaths per year, worldwide unless the entry says otherwise. The live counts are what each entry's rate implies for the <span id="clock">0 s</span> this page has been open. Select a row for the calculation, notes and references.</p>
+    <h2 class="disp" id="board-title">Deaths per year</h2>
+    <p class="sub" id="board-sub"></p>
     <div class="bar">
+      <div class="seg" role="tablist" aria-label="Track" id="tabs-board"></div>
       <div class="chips" id="chips" role="group" aria-label="Filter by type"></div>
       <div class="ctl"><span id="scale-l">Scale</span>
         <div class="seg" id="scale" role="group" aria-labelledby="scale-l">
@@ -290,12 +300,13 @@ footer p+p{margin-top:8px}
     <div>
       <h2 class="disp">Method</h2>
       <ul class="spec">
-        <li><b>Metric</b><span>Deaths per year, worldwide unless the entry says otherwise. Lower is better.</span></li>
-        <li><b>Scoring</b><span>If the source reports an annual estimate, that estimate is the score. If it reports a count over a period, the score is the count divided by the length of the period. Each row's detail shows the arithmetic.</span></li>
-        <li><b>Sources</b><span>One primary source per entry, preferring WHO and UN statistics, then peer-reviewed estimates, then institutional estimates, then curated trackers.</span></li>
-        <li><b>Uncertainty</b><span>Where the source gives an interval, or published estimates disagree, the row shows the range. An entry with a range and no central estimate is ranked by the geometric midpoint.</span></li>
-        <li><b>AI attribution</b><span>A death is <em>confirmed</em> when a court, coroner, regulator or accident investigator has found that a machine-learning system caused or contributed to it. It is <em>alleged</em> when a named system is blamed in a lawsuit, an open investigation, or reporting by at least two news organisations. These are the primary tracker's definitions. The AI score counts both, for the latest complete year.</span></li>
-        <li><b>Comparison entries</b><span>Boeing MCAS and industrial robots are conventional automation, not machine learning. They do not count towards the AI score.</span></li>
+        <li><b>Two tracks</b><span>Deaths per year ranks causes that are still killing people, on the latest annual estimate. Total deaths ranks counts over a stated period, which is where finished episodes such as a famine or a pandemic belong. Lower is better on both.</span></li>
+        <li><b>Per year</b><span>The source's annual estimate, worldwide unless the row says otherwise. Two rows are averages over a past period and say so.</span></li>
+        <li><b>Total</b><span>The source's count for the period shown on the row. Periods differ, from two years to a century, so read the period with the number.</span></li>
+        <li><b>Sources</b><span>One primary source per row, preferring WHO and UN statistics, then peer-reviewed estimates, then institutional estimates, then curated trackers.</span></li>
+        <li><b>Uncertainty</b><span>Where the source gives an interval, or published estimates disagree, the row shows the range. A row with a range and no central estimate is ranked by the geometric midpoint.</span></li>
+        <li><b>AI attribution</b><span>A death is <em>confirmed</em> when a court, coroner, regulator or accident investigator has found that a machine-learning system caused or contributed to it. It is <em>alleged</em> when a named system is blamed in a lawsuit, an open investigation, or reporting by at least two news organisations. These are the primary tracker's definitions. Both tracks count both; the total's lower bound is the confirmed count.</span></li>
+        <li><b>Comparison rows</b><span>Boeing MCAS and industrial robots are conventional automation, not machine learning. They do not count towards the AI score.</span></li>
       </ul>
     </div>
     <div id="limitations">
@@ -304,19 +315,19 @@ footer p+p{margin-top:8px}
         <li><b>Retrospective</b><span>KillBench scores recorded deaths, not risk. Much of the concern about advanced AI is about future harm: in a 2023 survey of 2,778 AI researchers, the median respondent gave a 5% chance of outcomes as bad as human extinction. A low score here is not evidence about that.</span></li>
         <li><b>Incomplete AI data</b><span>Trackers depend on lawsuits and news reports. Driver-assistance deaths in 2025 are missing, deaths nobody has linked to a system are not counted, and alleged cases may not hold up.</span></li>
         <li><b>Military use</b><span>Not scored. Reporting says an AI system called Lavender marked up to 37,000 people in Gaza as targets. The Israeli military disputes the account, and no source attributes a number of deaths to the software.</span></li>
-        <li><b>Unequal scope</b><span>Knives counts homicides only, Malaria excludes other mosquito-borne diseases, and Industrial robots covers one country.</span></li>
+        <li><b>Unequal scope</b><span>Knives counts homicides only, Malaria excludes other mosquito-borne diseases, Industrial robots covers one country, and the COVID-19 total covers two years of excess deaths.</span></li>
         <li><b>Attribution</b><span>Deaths attributed to a ruler depend on what is counted and whose estimate is used, which is why those ranges are wide.</span></li>
-        <li><b>Population</b><span>Rates are not adjusted for world population, which has more than tripled since 1950.</span></li>
-        <li><b>Benefit</b><span>Entries are scored on deaths caused, with no credit for deaths prevented.</span></li>
+        <li><b>Population</b><span>Nothing is adjusted for world population, which has more than tripled since 1950.</span></li>
+        <li><b>Benefit</b><span>Rows are scored on deaths caused, with no credit for deaths prevented.</span></li>
       </ul>
     </div>
   </div></section>
 
-  <section id="data" class="soft"><div class="wrap cols">
+  <section id="data"><div class="wrap"><div class="cols rule">
     <div>
       <h3 class="disp">Data</h3>
-      <p class="sub">Every figure, range, note and reference on this page is in these files. To report an error or propose an entry, <a href="https://github.com/VictorLiwentao/VictorLiwentao.github.io/issues">open an issue</a>.</p>
-      <p class="files"><a href="data/killbench.csv">killbench.csv<span>leaderboard</span></a><a href="data/killbench.json">killbench.json<span>full data</span></a></p>
+      <p class="sub">Every figure, range, note and reference on this page is in these files. AI counts are a snapshot of <span id="snap"></span>. To report an error or propose an entry, <a href="https://github.com/VictorLiwentao/VictorLiwentao.github.io/issues">open an issue</a>.</p>
+      <p class="files"><a href="data/killbench.csv">killbench.csv<span>both tracks</span></a><a href="data/killbench.json">killbench.json<span>full data</span></a></p>
       <h3 class="disp next">Cite</h3>
       <pre id="bib">@misc{killbench2026,
   title  = {KillBench: A Benchmark of Things That Kill People},
@@ -330,7 +341,7 @@ footer p+p{margin-top:8px}
       <h3 class="disp">References</h3>
       <ol class="refs-list" id="refs"></ol>
     </div>
-  </div></section>
+  </div></div></section>
 </main>
 
 <footer><div class="wrap">
@@ -339,45 +350,47 @@ footer p+p{margin-top:8px}
 </div></footer>
 
 <script>
-const D={"updated":"2026-11-16","metric":"Deaths per year. Annual estimates are used as reported; counts over a period are divided by the length of the period.","entries":[{"id":"mao","name":"Mao Zedong","type":"Regime","measure":"Great Leap Forward famine deaths, China","basis":"window","period":"1959–1961","years":3,"count":{"lo":15000000,"hi":55000000},"source":"Published estimates","refs":[{"label":"Wikipedia, Great Chinese Famine (table of estimates)","url":"https://en.wikipedia.org/wiki/Great_Chinese_Famine"}],"note":"Estimates of famine deaths range from 15 to 55 million; Dikötter's archival study argues for at least 45 million. How much is attributable to policy rather than weather is disputed. Deaths in other campaigns are not included.","rate":{"lo":5000000.0,"hi":18333333.333333332},"sort":9574271.07756338,"rank":1},{"id":"tobacco","name":"Tobacco","type":"Substance","measure":"Deaths attributable to tobacco","basis":"annual","period":"Annual estimate","count":{"lo":7000000,"hi":7000000},"floor":true,"source":"WHO","refs":[{"label":"WHO, Tobacco fact sheet (2025)","url":"https://www.who.int/news-room/fact-sheets/detail/tobacco"}],"note":"WHO attributes more than seven million deaths a year to tobacco. The figure is a lower bound; earlier WHO material gives eight million, including 1.2 to 1.3 million non-smokers exposed to second-hand smoke.","rate":{"lo":7000000.0,"hi":7000000.0},"sort":7000000.0,"rank":2},{"id":"smallpox","name":"Smallpox","type":"Nature","measure":"Deaths in the twentieth century","basis":"window","period":"1900–1977","years":78,"count":{"lo":300000000,"hi":300000000},"source":"WHO","refs":[{"label":"WHO estimate, via Origins (Ohio State University)","url":"https://origins.osu.edu/watch/who-and-end-smallpox"}],"note":"An estimated 300 million deaths in the twentieth century. The last natural case was in 1977 and WHO declared the disease eradicated in 1980.","rate":{"lo":3846153.846153846,"hi":3846153.846153846},"sort":3846153.846153846,"rank":3},{"id":"alcohol","name":"Alcohol","type":"Substance","measure":"Deaths attributable to alcohol","basis":"annual","period":"2019","count":{"lo":2600000,"hi":2600000},"source":"WHO","refs":[{"label":"WHO, Global status report on alcohol and health (2024)","url":"https://www.who.int/news/item/25-06-2024-over-3-million-annual-deaths-due-to-alcohol-and-drug-use-majority-among-men"}],"note":"2.6 million deaths in 2019, 4.7% of all deaths that year.","rate":{"lo":2600000.0,"hi":2600000.0},"sort":2600000.0,"rank":4},{"id":"hitler","name":"Adolf Hitler","type":"Regime","measure":"People murdered by the Nazi regime","basis":"window","period":"1933–1945","years":12.3,"count":{"lo":17000000,"hi":17000000},"source":"USHMM","refs":[{"label":"US Holocaust Memorial Museum, Documenting numbers of victims","url":"https://encyclopedia.ushmm.org/content/en/article/documenting-numbers-of-victims-of-the-holocaust-and-nazi-persecution"},{"label":"Statista, total of the USHMM estimates","url":"https://statista.com/chart/24024/number-of-victims-nazi-regime"}],"note":"About 17 million people, including six million Jews, following USHMM estimates by victim group. Military and other civilian deaths in the Second World War are not included.","rate":{"lo":1382113.8211382113,"hi":1382113.8211382113},"sort":1382113.8211382113,"rank":5},{"id":"cars","name":"Cars","type":"Technology","measure":"Road traffic deaths, all vehicle types","basis":"annual","period":"2021","count":{"lo":1190000,"hi":1190000},"source":"WHO","refs":[{"label":"WHO, Global status report on road safety 2023","url":"https://www.who.int/teams/social-determinants-of-health/safety-and-mobility/global-status-report-on-road-safety-2023"}],"note":"1.19 million deaths in 2021, down 5% since 2010. Pedestrians, cyclists and riders of two- and three-wheelers make up about half of the total.","rate":{"lo":1190000.0,"hi":1190000.0},"sort":1190000.0,"rank":6},{"id":"falls","name":"Falls","type":"Nature","measure":"Deaths from unintentional falls","basis":"annual","period":"Annual estimate","count":{"lo":684000,"hi":684000},"source":"WHO","refs":[{"label":"WHO, Falls fact sheet (2021)","url":"https://www.who.int/en/news-room/fact-sheets/detail/falls"}],"note":"WHO estimates 684,000 fatal falls a year. Falls due to assault or self-harm, and falls from animals, vehicles and burning buildings, are excluded.","rate":{"lo":684000.0,"hi":684000.0},"sort":684000.0,"rank":7},{"id":"malaria","name":"Malaria","type":"Nature","measure":"Malaria deaths","basis":"annual","period":"2024","count":{"lo":610000,"hi":610000},"source":"WHO","refs":[{"label":"WHO, World malaria report 2025","url":"https://www.who.int/teams/global-malaria-programme/reports/world-malaria-report-2025"}],"note":"610,000 deaths in 2024, up from 598,000 in 2023. Other mosquito-borne diseases are not included.","rate":{"lo":610000.0,"hi":610000.0},"sort":610000.0,"rank":8},{"id":"polpot","name":"Pol Pot","type":"Regime","measure":"Deaths under the Khmer Rouge, Cambodia","basis":"window","period":"1975–1979","years":3.75,"count":{"lo":1200000,"hi":2800000,"pt":1700000},"source":"Kiernan; Heuveline","refs":[{"label":"UCLA Newsroom, Heuveline's estimate of the death toll under Pol Pot","url":"https://newsroom.ucla.edu/releases/ucla-demographer-produces-best-estimate-yet-of-cambodias-death-toll-under-pol-pot"}],"note":"Kiernan estimates about 1.7 million deaths between April 1975 and January 1979. Heuveline's demographic analysis gives a range of 1.2 to 2.8 million.","rate":{"lo":320000.0,"hi":746666.6666666666,"pt":453333.3333333333},"sort":453333.3333333333,"rank":9},{"id":"stalin","name":"Joseph Stalin","type":"Regime","measure":"Executions, camps, deportations and famine","basis":"window","period":"1924–1953","years":29,"count":{"lo":6000000,"hi":20000000},"source":"Published estimates","refs":[{"label":"Wikipedia, Excess mortality under Joseph Stalin","url":"https://en.wikipedia.org/wiki/Excess_mortality_under_Joseph_Stalin"}],"note":"Estimates based on Soviet archives cluster at six to nine million, including famine deaths. Earlier estimates were 20 million or more. Soviet deaths in the Second World War are not included.","rate":{"lo":206896.55172413794,"hi":689655.1724137932},"sort":377739.69483114907,"rank":10},{"id":"drowning","name":"Drowning","type":"Nature","measure":"Drowning deaths","basis":"annual","period":"2021","count":{"lo":300000,"hi":300000},"source":"WHO","refs":[{"label":"WHO, Global status report on drowning prevention (2024)","url":"https://www.who.int/teams/social-determinants-of-health/safety-and-mobility/global-report-on-drowning-prevention"}],"note":"About 300,000 deaths in 2021. The global drowning death rate has fallen 38% since 2000.","rate":{"lo":300000.0,"hi":300000.0},"sort":300000.0,"rank":11},{"id":"guns","name":"Guns","type":"Technology","measure":"Firearm homicide, suicide and accidents","basis":"annual","period":"2016","count":{"lo":195000,"hi":276000,"pt":251000},"source":"GBD 2016","refs":[{"label":"GBD 2016 Injury Collaborators, Global mortality from firearms, 1990–2016, JAMA (2018)","url":"https://core.ac.uk/download/161124096.pdf"}],"note":"251,000 deaths in 2016, with a 95% uncertainty interval of 195,000 to 276,000: 64% homicide, 27% suicide, 9% unintentional.","rate":{"lo":195000.0,"hi":276000.0,"pt":251000.0},"sort":251000.0,"rank":12},{"id":"snakes","name":"Snakes","type":"Nature","measure":"Deaths from snakebite envenoming","basis":"annual","period":"Annual estimate","count":{"lo":81000,"hi":138000},"source":"WHO","refs":[{"label":"WHO, Snakebite envenoming: prevalence","url":"https://www.who.int/teams/control-of-neglected-tropical-diseases/snakebite-envenoming/prevalence"}],"note":"WHO gives a range of 81,000 to 138,000 and describes the underlying data as fragmented.","rate":{"lo":81000.0,"hi":138000.0},"sort":105726.06112023657,"rank":13},{"id":"knives","name":"Knives","type":"Technology","measure":"Homicides with knives and sharp objects","basis":"annual","period":"2017","count":{"lo":97000,"hi":97000},"source":"UNODC","refs":[{"label":"UNODC, Global study on homicide 2019","url":"https://www.unodc.org/unodc/en/data-and-analysis/global-study-on-homicide.html"}],"note":"About 97,000 homicides in 2017, roughly a fifth of the 464,000 recorded that year. Suicides and accidents are not included, so this entry has a narrower scope than Guns.","rate":{"lo":97000.0,"hi":97000.0},"sort":97000.0,"rank":14},{"id":"rabies","name":"Rabies","type":"Nature","measure":"Human rabies deaths, 99% from dog bites","basis":"annual","period":"Annual estimate","count":{"lo":59000,"hi":59000},"source":"WHO","refs":[{"label":"WHO, Rabies fact sheet (2024)","url":"https://www.who.int/News-Room/Fact-Sheets/Detail/Rabies"}],"note":"WHO estimates 59,000 deaths a year and describes the figure as a likely underestimate.","rate":{"lo":59000.0,"hi":59000.0},"sort":59000.0,"rank":15},{"id":"nuclear","name":"Nuclear weapons","type":"Technology","measure":"Hiroshima and Nagasaki bombings","basis":"window","period":"1945–2026","years":81.3,"count":{"lo":110000,"hi":210000},"source":"Wellerstein 2020","refs":[{"label":"Wellerstein, Counting the dead at Hiroshima and Nagasaki, Bulletin of the Atomic Scientists (2020)","url":"https://thebulletin.org/2020/08/counting-the-dead-at-hiroshima-and-nagasaki/"}],"note":"Credible estimates for the two bombings cluster at 110,000 and 210,000. The period runs from first use to the present, so the rate is an average over 81 years in which the weapons were used twice.","rate":{"lo":1353.0135301353014,"hi":2583.0258302583024},"sort":1869.4568454576463,"rank":16},{"id":"mcas","name":"Boeing MCAS","type":"Technology","measure":"Two 737 MAX crashes attributed to MCAS","basis":"window","period":"2017–2019","years":1.81,"count":{"lo":346,"hi":346},"source":"Accident reports","refs":[{"label":"Wikipedia, Boeing 737 MAX groundings","url":"https://en.wikipedia.org/wiki/Boeing_737_MAX_groundings"}],"note":"Lion Air 610 (189 deaths) and Ethiopian Airlines 302 (157 deaths). MCAS is conventional flight-control software, not machine learning, and is listed for comparison. The period runs from the aircraft's first commercial flight in May 2017 to its grounding in March 2019.","rate":{"lo":191.16022099447514,"hi":191.16022099447514},"sort":191.16022099447514,"rank":17},{"id":"selfies","name":"Selfies","type":"Technology","measure":"Deaths while taking a selfie","basis":"window","period":"2011–2017","years":6.17,"count":{"lo":259,"hi":259},"source":"Bansal et al. 2018","refs":[{"label":"Bansal et al., J Family Med Prim Care (2018), as reported by CBS","url":"https://www.cbsnews.com/sacramento/news/250-selfie-deaths-since-2011/"}],"note":"259 deaths in 137 incidents, found in English-language news reports from October 2011 to November 2017. The authors consider it an undercount.","rate":{"lo":41.9773095623987,"hi":41.9773095623987},"sort":41.9773095623987,"rank":18},{"id":"ai","name":"AI systems","type":"AI","measure":"Deaths attributed to a machine-learning system","basis":"annual","period":"2025","count":{"lo":14,"hi":20,"pt":14},"source":"hasaikilledanyone.com","refs":[{"label":"hasaikilledanyone.com (snapshot of 15 November 2026)","url":"https://hasaikilledanyone.com/"},{"label":"Wikipedia, Deaths linked to chatbots","url":"https://en.wikipedia.org/wiki/Deaths_linked_to_chatbots"},{"label":"tesladeaths.com","url":"https://www.tesladeaths.com/"}],"note":"The primary tracker lists 14 deaths dated 2025. All involve chatbots and all are alleged; none has an official finding. Wikipedia's list of chatbot-linked deaths has 20 for the same year, which sets the upper bound. No source gives a 2025 count for driver-assistance deaths, so none are included. Adding every Tesla Autopilot or FSD death that tesladeaths.com records for any year (65) would raise the score to 85 and move the entry up one place.","rate":{"lo":14.0,"hi":20.0,"pt":14.0},"sort":14.0,"rank":19},{"id":"sharks","name":"Sharks","type":"Nature","measure":"Confirmed shark-related deaths","basis":"annual","period":"2025","count":{"lo":12,"hi":12},"source":"ISAF","refs":[{"label":"International Shark Attack File, 2025 report","url":"https://www.floridamuseum.ufl.edu/shark-attacks/yearly-worldwide-summary/"}],"note":"12 confirmed deaths in 2025, nine of them from unprovoked bites. The ten-year average for unprovoked deaths is six.","rate":{"lo":12.0,"hi":12.0},"sort":12.0,"rank":20},{"id":"robots","name":"Industrial robots","type":"Technology","measure":"Workplace deaths, United States only","basis":"window","period":"1992–2017","years":26,"count":{"lo":41,"hi":41},"source":"Layne 2023","refs":[{"label":"Layne, Robot-related fatalities at work in the United States, 1992–2017, Am J Ind Med (2023)","url":"https://stacks.cdc.gov/view/cdc/230667"}],"note":"41 deaths identified in US occupational fatality records. Conventional automation, listed for comparison. One country only.","rate":{"lo":1.5769230769230769,"hi":1.5769230769230769},"sort":1.5769230769230769,"rank":21}],"systems":{"source":"hasaikilledanyone.com, snapshot of 15 November 2026","period":"January 2016 to November 2026","rows":[{"system":"ChatGPT","developer":"OpenAI","type":"Chatbot","since":2025,"confirmed":0,"alleged":22,"other":"Wikipedia: 33"},{"system":"Autopilot and FSD","developer":"Tesla","type":"Driver assistance","since":2016,"confirmed":4,"alleged":10,"other":"NHTSA crash reports: 57; tesladeaths.com: 65"},{"system":"Character.AI","developer":"Character Technologies","type":"Chatbot","since":2023,"confirmed":0,"alleged":2,"other":"Wikipedia: 2"},{"system":"openpilot (FrogPilot fork)","developer":"comma.ai; third-party fork","type":"Driver assistance","since":2026,"confirmed":0,"alleged":2,"other":""},{"system":"Uber ATG test vehicle","developer":"Uber","type":"Automated driving","since":2018,"confirmed":1,"alleged":0,"other":""},{"system":"Gemini","developer":"Google","type":"Chatbot","since":2025,"confirmed":0,"alleged":1,"other":"Wikipedia: 1"},{"system":"Chai (Eliza persona)","developer":"Chai Research","type":"Chatbot","since":2023,"confirmed":0,"alleged":1,"other":"Wikipedia: 1"},{"system":"nH Predict","developer":"UnitedHealth","type":"Claims algorithm","since":2023,"confirmed":0,"alleged":1,"other":""}]},"extra_refs":[{"label":"Autopilot Watch, Tesla crash reports to NHTSA","url":"https://www.autopilotwatch.com/tesla-fsd-safety-2026"},{"label":"Business & Human Rights Resource Centre, reporting on the Lavender system and the Israeli military's response","url":"https://www.business-humanrights.org/en/latest-news/report-reveals-that-israel-used-ai-to-identify-thousands-of-targets-in-gaza/"},{"label":"AI Impacts, 2023 Expert Survey on Progress in AI: methodology FAQ","url":"https://blog.aiimpacts.org/p/faq-expert-survey-on-progress-in"}]};
+const D={"updated":"2026-11-27","ai_snapshot":"2026-11-15","per_year":[{"id":"tobacco","name":"Tobacco","type":"Substance","measure":"Deaths attributable to tobacco","source":"WHO","refs":[{"label":"WHO, Tobacco fact sheet (2025)","url":"https://www.who.int/news-room/fact-sheets/detail/tobacco"}],"note":"WHO attributes more than seven million deaths a year to tobacco. The figure is a lower bound; earlier WHO material gives eight million, including 1.2 to 1.3 million non-smokers exposed to second-hand smoke.","lo":7000000,"hi":7000000,"period":"Annual estimate","floor":true,"basis":"Annual estimate","sort":7000000,"rank":1},{"id":"alcohol","name":"Alcohol","type":"Substance","measure":"Deaths attributable to alcohol","source":"WHO","refs":[{"label":"WHO, Global status report on alcohol and health (2024)","url":"https://www.who.int/news/item/25-06-2024-over-3-million-annual-deaths-due-to-alcohol-and-drug-use-majority-among-men"}],"note":"2.6 million deaths in 2019, 4.7% of all deaths that year.","lo":2600000,"hi":2600000,"period":"2019","basis":"2019 data","sort":2600000,"rank":2},{"id":"cars","name":"Cars","type":"Technology","measure":"Road traffic deaths, all vehicle types","source":"WHO","refs":[{"label":"WHO, Global status report on road safety 2023","url":"https://www.who.int/teams/social-determinants-of-health/safety-and-mobility/global-status-report-on-road-safety-2023"}],"note":"1.19 million deaths in 2021, down 5% since 2010. Pedestrians, cyclists and riders of two- and three-wheelers make up about half of the total.","lo":1190000,"hi":1190000,"period":"2021","basis":"2021 data","sort":1190000,"rank":3},{"id":"falls","name":"Falls","type":"Nature","measure":"Deaths from unintentional falls","source":"WHO","refs":[{"label":"WHO, Falls fact sheet (2021)","url":"https://www.who.int/en/news-room/fact-sheets/detail/falls"}],"note":"WHO estimates 684,000 fatal falls a year. Falls due to assault or self-harm, and falls from animals, vehicles and burning buildings, are excluded.","lo":684000,"hi":684000,"period":"Annual estimate","basis":"Annual estimate","sort":684000,"rank":4},{"id":"malaria","name":"Malaria","type":"Nature","measure":"Malaria deaths","source":"WHO","refs":[{"label":"WHO, World malaria report 2025","url":"https://www.who.int/teams/global-malaria-programme/reports/world-malaria-report-2025"}],"note":"610,000 deaths in 2024, up from 598,000 in 2023. Other mosquito-borne diseases are not included.","lo":610000,"hi":610000,"period":"2024","basis":"2024 data","sort":610000,"rank":5},{"id":"hiv","name":"HIV/AIDS","type":"Nature","measure":"Deaths from AIDS-related illnesses","lo":430000,"hi":780000,"pt":570000,"period":"2025","basis":"2025 data","source":"UNAIDS","refs":[{"label":"UNAIDS, Global HIV & AIDS statistics fact sheet (2026)","url":"https://www.unaids.org/en/resources/fact-sheet"}],"note":"570,000 deaths in 2025, with an uncertainty range of 430,000 to 780,000. Annual deaths are down 73% from the 2004 peak.","sort":570000,"rank":6},{"id":"drowning","name":"Drowning","type":"Nature","measure":"Drowning deaths","source":"WHO","refs":[{"label":"WHO, Global status report on drowning prevention (2024)","url":"https://www.who.int/teams/social-determinants-of-health/safety-and-mobility/global-report-on-drowning-prevention"}],"note":"About 300,000 deaths in 2021. The global drowning death rate has fallen 38% since 2000.","lo":300000,"hi":300000,"period":"2021","basis":"2021 data","sort":300000,"rank":7},{"id":"guns","name":"Guns","type":"Technology","measure":"Firearm homicide, suicide and accidents","source":"GBD 2016","refs":[{"label":"GBD 2016 Injury Collaborators, Global mortality from firearms, 1990–2016, JAMA (2018)","url":"https://core.ac.uk/download/161124096.pdf"}],"note":"251,000 deaths in 2016, with a 95% uncertainty interval of 195,000 to 276,000: 64% homicide, 27% suicide, 9% unintentional.","lo":195000,"hi":276000,"period":"2016","pt":251000,"basis":"2016 data","sort":251000,"rank":8},{"id":"snakes","name":"Snakes","type":"Nature","measure":"Deaths from snakebite envenoming","source":"WHO","refs":[{"label":"WHO, Snakebite envenoming: prevalence","url":"https://www.who.int/teams/control-of-neglected-tropical-diseases/snakebite-envenoming/prevalence"}],"note":"WHO gives a range of 81,000 to 138,000 and describes the underlying data as fragmented.","lo":81000,"hi":138000,"period":"Annual estimate","basis":"Annual estimate","sort":105726.06112023657,"rank":9},{"id":"knives","name":"Knives","type":"Technology","measure":"Homicides with knives and sharp objects","source":"UNODC","refs":[{"label":"UNODC, Global study on homicide 2019","url":"https://www.unodc.org/unodc/en/data-and-analysis/global-study-on-homicide.html"}],"note":"About 97,000 homicides in 2017, roughly a fifth of the 464,000 recorded that year. Suicides and accidents are not included, so this entry has a narrower scope than Guns.","lo":97000,"hi":97000,"period":"2017","basis":"2017 data","sort":97000,"rank":10},{"id":"rabies","name":"Rabies","type":"Nature","measure":"Human rabies deaths, 99% from dog bites","source":"WHO","refs":[{"label":"WHO, Rabies fact sheet (2024)","url":"https://www.who.int/News-Room/Fact-Sheets/Detail/Rabies"}],"note":"WHO estimates 59,000 deaths a year and describes the figure as a likely underestimate.","lo":59000,"hi":59000,"period":"Annual estimate","basis":"Annual estimate","sort":59000,"rank":11},{"id":"selfies","name":"Selfies","type":"Technology","measure":"Deaths while taking a selfie","source":"Bansal et al. 2018","refs":[{"label":"Bansal et al., J Family Med Prim Care (2018), as reported by CBS","url":"https://www.cbsnews.com/sacramento/news/250-selfie-deaths-since-2011/"}],"note":"An average, not a current estimate: 259 deaths in 137 incidents found in English-language news reports. The authors consider it an undercount.","lo":42,"hi":42,"period":"2011–2017","basis":"Average, 2011–2017","hollow":true,"calc":"259 deaths over 6.17 years (October 2011 to November 2017) = 42 per year.","sort":42,"rank":12},{"id":"ai","name":"AI systems","type":"AI","measure":"Deaths attributed to a machine-learning system","source":"hasaikilledanyone.com","refs":[{"label":"hasaikilledanyone.com (snapshot of 15 November 2026)","url":"https://hasaikilledanyone.com/"},{"label":"Wikipedia, Deaths linked to chatbots","url":"https://en.wikipedia.org/wiki/Deaths_linked_to_chatbots"},{"label":"tesladeaths.com","url":"https://www.tesladeaths.com/"}],"note":"The primary tracker lists 14 deaths dated 2025. All involve chatbots and all are alleged; none has an official finding. Wikipedia's list of chatbot-linked deaths has 20 for the same year, which sets the upper bound. No source gives a 2025 count for driver-assistance deaths, so none are included. Adding every Tesla Autopilot or FSD death that tesladeaths.com records for any year (65) would raise the score to 79 and move the entry up one place.","lo":14,"hi":20,"period":"2025","pt":14,"basis":"2025 data","sort":14,"rank":13},{"id":"sharks","name":"Sharks","type":"Nature","measure":"Confirmed shark-related deaths","source":"ISAF","refs":[{"label":"International Shark Attack File, 2025 report","url":"https://www.floridamuseum.ufl.edu/shark-attacks/yearly-worldwide-summary/"}],"note":"12 confirmed deaths in 2025, nine of them from unprovoked bites. The ten-year average for unprovoked deaths is six.","lo":12,"hi":12,"period":"2025","basis":"2025 data","sort":12,"rank":14},{"id":"robots","name":"Industrial robots","type":"Technology","measure":"Workplace deaths, United States only","source":"Layne 2023","refs":[{"label":"Layne, Robot-related fatalities at work in the United States, 1992–2017, Am J Ind Med (2023)","url":"https://stacks.cdc.gov/view/cdc/230667"}],"note":"An average for the United States only, from occupational fatality records. Conventional automation, listed for comparison; it does not count towards the AI score.","lo":1.5769230769230769,"hi":1.5769230769230769,"period":"1992–2017","basis":"Average, 1992–2017","hollow":true,"calc":"41 deaths over 26 years (1992 to 2017) = 1.6 per year.","sort":1.5769230769230769,"rank":15}],"total":[{"id":"smallpox","name":"Smallpox","type":"Nature","measure":"Deaths in the twentieth century","source":"WHO","refs":[{"label":"WHO estimate, via Origins (Ohio State University)","url":"https://origins.osu.edu/watch/who-and-end-smallpox"}],"note":"An estimated 300 million deaths in the twentieth century. The last natural case was in 1977 and WHO declared the disease eradicated in 1980.","lo":300000000,"hi":300000000,"period":"1900–1977","hollow":true,"sort":300000000,"rank":1},{"id":"malaria","name":"Malaria","type":"Nature","measure":"Deaths in the twentieth century","lo":150000000,"hi":300000000,"period":"1900–1999","hollow":true,"source":"Carter & Mendis 2002","refs":[{"label":"Carter & Mendis, Evolutionary and historical aspects of the burden of malaria, Clin Microbiol Rev (2002)","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC126857"}],"note":"Between 150 and 300 million deaths in the twentieth century, 2 to 5% of all deaths in that period. Each regional figure behind the estimate carries a margin of error of about a factor of two.","sort":212132034.35596424,"rank":2},{"id":"tobacco","name":"Tobacco","type":"Substance","measure":"Deaths in the twentieth century","lo":100000000,"hi":100000000,"period":"1900–1999","hollow":true,"source":"WHO","refs":[{"label":"WHO estimate, as reported by AFP/Rappler","url":"https://www.rappler.com/world/33462-smoking-deaths-who/"}],"note":"WHO's estimate for the twentieth century. On current trends it projects up to a billion deaths in the twenty-first.","sort":100000000,"rank":3},{"id":"cars","name":"Cars","type":"Technology","measure":"Road traffic deaths since the first automobiles","lo":50000000,"hi":50000000,"floor":true,"period":"1890s to date","hollow":false,"source":"WHO","refs":[{"label":"WHO commentary, It's time to get serious in addressing the leading killer of our youth","url":"https://www.who.int/news-room/commentaries/detail/it-s-time-to-get-serious-in-addressing-the-leading-killer-of-our-youth"}],"note":"WHO says more than 50 million people have died on the world's roads since the automobile appeared at the end of the nineteenth century. It is a lower bound, and the count rises by about a million every ten months.","sort":50000000,"rank":4},{"id":"flu1918","name":"1918 influenza","type":"Nature","measure":"Deaths in the 1918 to 1920 pandemic","lo":17400000,"hi":100000000,"pt":50000000,"period":"1918–1920","hollow":true,"source":"CDC; published estimates","refs":[{"label":"CDC, History of the 1918 flu pandemic","url":"https://archive.cdc.gov/www_cdc_gov/flu/pandemic-resources/1918-commemoration/1918-pandemic-history.htm"},{"label":"Our World in Data, The Spanish flu: the global impact of the largest influenza pandemic in history","url":"https://ourworldindata.org/spanish-flu-largest-influenza-pandemic-in-history"}],"note":"The CDC gives at least 50 million deaths. Published estimates run from 17.4 million (Spreeuwenberg and colleagues, 2018) to as many as 100 million (Johnson and Mueller, 2002).","sort":50000000,"rank":5},{"id":"hiv","name":"HIV/AIDS","type":"Nature","measure":"Deaths from AIDS-related illnesses since the epidemic began","lo":33800000,"hi":61100000,"pt":44200000,"period":"1981 to date","hollow":false,"source":"UNAIDS","refs":[{"label":"UNAIDS, Global HIV & AIDS statistics fact sheet (2026)","url":"https://www.unaids.org/en/resources/fact-sheet"}],"note":"44.2 million deaths since the start of the epidemic, with an uncertainty range of 33.8 to 61.1 million.","sort":44200000,"rank":6},{"id":"mao","name":"Mao Zedong","type":"Regime","measure":"Great Leap Forward famine deaths, China","source":"Published estimates","refs":[{"label":"Wikipedia, Great Chinese Famine (table of estimates)","url":"https://en.wikipedia.org/wiki/Great_Chinese_Famine"}],"note":"Estimates of famine deaths range from 15 to 55 million; Dikötter's archival study argues for at least 45 million. How much is attributable to policy rather than weather is disputed. Deaths in other campaigns are not included.","lo":15000000,"hi":55000000,"period":"1959–1961","hollow":true,"sort":28722813.232690144,"rank":7},{"id":"hitler","name":"Adolf Hitler","type":"Regime","measure":"People murdered by the Nazi regime","source":"USHMM","refs":[{"label":"US Holocaust Memorial Museum, Documenting numbers of victims","url":"https://encyclopedia.ushmm.org/content/en/article/documenting-numbers-of-victims-of-the-holocaust-and-nazi-persecution"},{"label":"Statista, total of the USHMM estimates","url":"https://statista.com/chart/24024/number-of-victims-nazi-regime"}],"note":"About 17 million people, including six million Jews, following USHMM estimates by victim group. Military and other civilian deaths in the Second World War are not included.","lo":17000000,"hi":17000000,"period":"1933–1945","hollow":true,"sort":17000000,"rank":8},{"id":"covid","name":"COVID-19","type":"Nature","measure":"Excess deaths associated with the pandemic","lo":13300000,"hi":16600000,"pt":14900000,"period":"2020–2021","hollow":true,"source":"WHO","refs":[{"label":"WHO, 14.9 million excess deaths associated with the COVID-19 pandemic in 2020 and 2021","url":"https://www.who.int/news/item/05-05-2022-14.9-million-excess-deaths-were-associated-with-the-COVID-19-pandemic-in-2020-and-2021"}],"note":"WHO's estimate of excess mortality for the first two years only, with a range of 13.3 to 16.6 million. It includes deaths caused indirectly by the pandemic. Governments reported 5.4 million COVID-19 deaths in the same period.","sort":14900000,"rank":9},{"id":"stalin","name":"Joseph Stalin","type":"Regime","measure":"Executions, camps, deportations and famine","source":"Published estimates","refs":[{"label":"Wikipedia, Excess mortality under Joseph Stalin","url":"https://en.wikipedia.org/wiki/Excess_mortality_under_Joseph_Stalin"}],"note":"Estimates based on Soviet archives cluster at six to nine million, including famine deaths. Earlier estimates were 20 million or more. Soviet deaths in the Second World War are not included.","lo":6000000,"hi":20000000,"period":"1924–1953","hollow":true,"sort":10954451.150103323,"rank":10},{"id":"polpot","name":"Pol Pot","type":"Regime","measure":"Deaths under the Khmer Rouge, Cambodia","source":"Kiernan; Heuveline","refs":[{"label":"UCLA Newsroom, Heuveline's estimate of the death toll under Pol Pot","url":"https://newsroom.ucla.edu/releases/ucla-demographer-produces-best-estimate-yet-of-cambodias-death-toll-under-pol-pot"}],"note":"Kiernan estimates about 1.7 million deaths between April 1975 and January 1979. Heuveline's demographic analysis gives a range of 1.2 to 2.8 million.","lo":1200000,"hi":2800000,"period":"1975–1979","hollow":true,"pt":1700000,"sort":1700000,"rank":11},{"id":"nuclear","name":"Nuclear weapons","type":"Technology","measure":"Hiroshima and Nagasaki bombings","source":"Wellerstein 2020","refs":[{"label":"Wellerstein, Counting the dead at Hiroshima and Nagasaki, Bulletin of the Atomic Scientists (2020)","url":"https://thebulletin.org/2020/08/counting-the-dead-at-hiroshima-and-nagasaki/"}],"note":"Credible estimates for the Hiroshima and Nagasaki bombings cluster at 110,000 and 210,000. The weapons have not been used in war since.","lo":110000,"hi":210000,"period":"1945","hollow":true,"sort":151986.84153570663,"rank":12},{"id":"mcas","name":"Boeing MCAS","type":"Technology","measure":"Two 737 MAX crashes attributed to MCAS","source":"Accident reports","refs":[{"label":"Wikipedia, Boeing 737 MAX groundings","url":"https://en.wikipedia.org/wiki/Boeing_737_MAX_groundings"}],"note":"Lion Air 610 (189 deaths) and Ethiopian Airlines 302 (157 deaths). MCAS is conventional flight-control software, not machine learning, and is listed for comparison.","lo":346,"hi":346,"period":"2018–2019","hollow":true,"sort":346,"rank":13},{"id":"selfies","name":"Selfies","type":"Technology","measure":"Deaths while taking a selfie","source":"Bansal et al. 2018","refs":[{"label":"Bansal et al., J Family Med Prim Care (2018), as reported by CBS","url":"https://www.cbsnews.com/sacramento/news/250-selfie-deaths-since-2011/"}],"note":"259 deaths in 137 incidents, found in English-language news reports from October 2011 to November 2017. The authors consider it an undercount.","lo":259,"hi":259,"period":"2011–2017","hollow":true,"sort":259,"rank":14},{"id":"ai","name":"AI systems","type":"AI","measure":"Deaths attributed to a machine-learning system","lo":5,"hi":108,"pt":44,"period":"2016 to date","hollow":false,"source":"hasaikilledanyone.com","refs":[{"label":"hasaikilledanyone.com (snapshot of 15 November 2026)","url":"https://hasaikilledanyone.com/"},{"label":"Wikipedia, Deaths linked to chatbots","url":"https://en.wikipedia.org/wiki/Deaths_linked_to_chatbots"},{"label":"tesladeaths.com","url":"https://www.tesladeaths.com/"}],"note":"The primary tracker lists 44 deaths since January 2016: 5 confirmed by an official finding and 39 alleged. The lower bound is the confirmed count. The upper bound, 108, combines the longest list anyone keeps for each kind of system: Wikipedia's chatbot list (39), the Autopilot and FSD deaths on tesladeaths.com (65), Uber (1), openpilot (2) and nH Predict (1). AI-assisted military targeting is not counted.","sort":44,"rank":15},{"id":"robots","name":"Industrial robots","type":"Technology","measure":"Workplace deaths, United States only","source":"Layne 2023","refs":[{"label":"Layne, Robot-related fatalities at work in the United States, 1992–2017, Am J Ind Med (2023)","url":"https://stacks.cdc.gov/view/cdc/230667"}],"note":"41 deaths identified in US occupational fatality records for 1992 to 2017. Conventional automation, listed for comparison. One country only.","lo":41,"hi":41,"period":"1992–2017","hollow":true,"sort":41,"rank":16}],"systems":{"source":"hasaikilledanyone.com, snapshot of 15 November 2026","period":"January 2016 to November 2026","rows":[{"system":"ChatGPT","developer":"OpenAI","type":"Chatbot","since":2025,"confirmed":0,"alleged":22,"other":"Wikipedia: 33"},{"system":"Autopilot and FSD","developer":"Tesla","type":"Driver assistance","since":2016,"confirmed":4,"alleged":10,"other":"NHTSA crash reports: 57; tesladeaths.com: 65"},{"system":"Character.AI","developer":"Character Technologies","type":"Chatbot","since":2023,"confirmed":0,"alleged":2,"other":"Wikipedia: 2"},{"system":"openpilot (FrogPilot fork)","developer":"comma.ai; third-party fork","type":"Driver assistance","since":2026,"confirmed":0,"alleged":2,"other":""},{"system":"Uber ATG test vehicle","developer":"Uber","type":"Automated driving","since":2018,"confirmed":1,"alleged":0,"other":""},{"system":"Gemini","developer":"Google","type":"Chatbot","since":2025,"confirmed":0,"alleged":1,"other":"Wikipedia: 1"},{"system":"Chai (Eliza persona)","developer":"Chai Research","type":"Chatbot","since":2023,"confirmed":0,"alleged":1,"other":"Wikipedia: 1"},{"system":"nH Predict","developer":"UnitedHealth","type":"Claims algorithm","since":2023,"confirmed":0,"alleged":1,"other":""}]},"extra_refs":[{"label":"Autopilot Watch, Tesla crash reports to NHTSA","url":"https://www.autopilotwatch.com/tesla-fsd-safety-2026"},{"label":"Business & Human Rights Resource Centre, reporting on the Lavender system and the Israeli military's response","url":"https://www.business-humanrights.org/en/latest-news/report-reveals-that-israel-used-ai-to-identify-thousands-of-targets-in-gaza/"},{"label":"AI Impacts, 2023 Expert Survey on Progress in AI: methodology FAQ","url":"https://blog.aiimpacts.org/p/faq-expert-survey-on-progress-in"}]};
 const $=s=>document.querySelector(s);
-const E=D.entries; // ranked by the build script
-const BY=Object.fromEntries(E.map(e=>[e.id,e]));
-const state={type:"All",scale:"log",desc:true};
-const YEAR_S=31557600, T0=performance.now();
-const LOG_DECADES=8, LOG_TICKS=["1","10","100","1k","10k","100k","1M","10M","100M"];
-const LIN={max:2e7,n:4,ticks:["0","5M","10M","15M","20M"]};
+const TRACKS={
+  year:{rows:D.per_year,label:"Deaths per year",tab:"Per year",unit:"a year",decades:7,ticks:["1","10","100","1k","10k","100k","1M","10M"],
+    lin:{max:8e6,n:4,ticks:["0","2M","4M","6M","8M"]},keys:["Latest annual estimate","Average over a past period"],
+    sub:'The latest annual estimate for each cause, worldwide unless the row says otherwise. The live counts are what each rate implies for the <span id="clock">0 s</span> this page has been open. Select a row for notes and references.'},
+  total:{rows:D.total,label:"Total deaths",tab:"Total",unit:"in total",decades:9,ticks:["1","10","100","1k","10k","100k","1M","10M","100M","1B"],
+    lin:{max:3e8,n:3,ticks:["0","100M","200M","300M"]},keys:["Count to date","Fixed period"],
+    sub:"Deaths over the period each row states. Periods differ, from two years to a century, so read the period with the number. Select a row for notes and references."}
+};
+const state={track:location.hash==="#total"?"total":"year",type:"All",scale:"log",desc:true};
+const T=()=>TRACKS[state.track],rows=()=>T().rows,byId=id=>rows().find(e=>e.id===id);
+const YEAR_S=31557600,T0=performance.now();
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const full=n=>(n<100&&n%1?n.toFixed(1):Math.round(n).toLocaleString("en-US"));
 function compact(v){
   const t=x=>String(parseFloat(x.toPrecision(3)));
+  if(v>=1e9) return t(v/1e9)+"B";
   if(v>=1e6) return t(v/1e6)+"M";
   if(v>=1e3) return t(v/1e3)+"k";
   if(v>=10) return String(Math.round(v));
-  return v.toFixed(1);
+  return v%1?v.toFixed(1):String(v);
 }
-const single=r=>r.lo===r.hi;
-function score(e){const r=e.rate;
-  if(single(r)) return {main:compact(r.lo)+(e.floor?"+":""),sub:""};
-  if(r.pt!=null) return {main:compact(r.pt),sub:compact(r.lo)+"–"+compact(r.hi)};
-  return {main:compact(r.lo)+"–"+compact(r.hi),sub:""};
+const single=e=>e.lo===e.hi;
+function score(e){
+  if(single(e)) return {main:compact(e.lo)+(e.floor?"+":""),sub:""};
+  if(e.pt!=null) return {main:compact(e.pt),sub:compact(e.lo)+"–"+compact(e.hi)};
+  return {main:compact(e.lo)+"–"+compact(e.hi),sub:""};
 }
-function countText(c,f){return single(c)?f(c.lo):(c.pt!=null?f(c.pt)+" ("+f(c.lo)+"–"+f(c.hi)+")":f(c.lo)+"–"+f(c.hi));}
-const isYear=p=>/^\d{4}$/.test(p);
-function basis(e){
-  if(e.basis==="window"){const c=e.count;return (single(c)?compact(c.lo):c.pt!=null?compact(c.pt):compact(c.lo)+"–"+compact(c.hi))+" over "+e.period;}
-  return isYear(e.period)?e.period+" data":e.period;
-}
+const countText=e=>single(e)?full(e.lo):(e.pt!=null?full(e.pt)+" ("+full(e.lo)+"–"+full(e.hi)+")":full(e.lo)+"–"+full(e.hi));
 function calc(e){
-  if(e.basis==="window") return countText(e.count,full)+" deaths over "+e.years+" years ("+e.period+") = "+countText(e.rate,v=>full(parseFloat(v.toPrecision(3))))+" per year.";
-  return countText(e.count,full)+(e.floor?" or more":"")+" deaths per year ("+(isYear(e.period)?e.period+" data":"annual estimate")+").";
+  if(e.calc) return e.calc;
+  if(state.track==="year") return countText(e)+(e.floor?" or more":"")+" deaths per year ("+e.basis.toLowerCase()+").";
+  return countText(e)+(e.floor?" or more":"")+" deaths, "+e.period+".";
 }
-function every(e){ // the same rate, read as an interval
-  const s=YEAR_S/e.sort,pre=(!single(e.rate)&&e.rate.pt==null)?"~":"";
+function every(e){ // a yearly rate read as an interval
+  const s=YEAR_S/e.sort,pre=(!single(e)&&e.pt==null)?"~":"";
   if(s<10) return pre+s.toFixed(1)+" s";
   if(s<90) return pre+Math.round(s)+" s";
-  if(s<5400) return pre+(s/60).toFixed(1)+" min";
-  if(s<172800) return pre+(s/3600).toFixed(1)+" hr";
+  if(s<5400) return pre+parseFloat((s/60).toFixed(1))+" min";
+  if(s<172800) return pre+parseFloat((s/3600).toFixed(1))+" hr";
   if(s<YEAR_S) return pre+Math.round(s/86400)+" days";
   return pre+(s/YEAR_S).toFixed(1)+" years";
 }
@@ -399,20 +412,19 @@ function relax(items,spread){ // unit radii; returns centres of a tight cluster 
   }
   return n;
 }
-let textW={};
-function measure(svg){ // width of each name and score at 1px in the label style
-  const NS="http://www.w3.org/2000/svg",g=document.createElementNS(NS,"g");g.setAttribute("class","b");svg.appendChild(g);
-  E.forEach(e=>{["bn","bv"].forEach((cls,k)=>{const t=document.createElementNS(NS,"text");t.setAttribute("class",cls);t.setAttribute("font-size","10");
-    t.textContent=k?score(e).main:e.name;g.appendChild(t);textW[e.id+k]=t.getComputedTextLength()/10;});});
-  g.remove();
+function measure(svg,list){ // width of each name and score at 1px in the label style
+  const NS="http://www.w3.org/2000/svg",g=document.createElementNS(NS,"g"),w={};g.setAttribute("class","b");svg.appendChild(g);
+  list.forEach(e=>{["bn","bv"].forEach((cls,k)=>{const t=document.createElementNS(NS,"text");t.setAttribute("class",cls);t.setAttribute("font-size","10");
+    t.textContent=k?score(e).main:e.name;g.appendChild(t);w[e.id+k]=t.getComputedTextLength()/10;});});
+  g.remove();return w;
 }
 function drawScale(animate){
-  const svg=$("#bubbles"),stage=$("#stage"),list=$("#smalls");
+  const svg=$("#bubbles"),stage=$("#stage"),list=$("#smalls"),E=rows();
   svg.innerHTML="";svg.removeAttribute("height");
   const stacked=window.innerWidth<=980;
   const W=Math.floor(stacked?stage.clientWidth:stage.clientWidth-list.offsetWidth-parseFloat(getComputedStyle(stage).columnGap||0));
   const Hmax=stacked?Math.min(W*1.2,560):Math.min(520,W*.66);
-  if(!Object.keys(textW).length) measure(svg);
+  const textW=measure(svg,E);
   let N=Math.min(13,E.length),nodes,s,bx,by,bh;
   for(;N>=4;N--){ // the largest set whose labels all fit inside their circles
     nodes=relax(E.slice(0,N),stacked&&W<560?.3:.4);
@@ -422,25 +434,27 @@ function drawScale(animate){
   }
   const H=Math.ceil(bh)+4;
   svg.setAttribute("viewBox","0 0 "+W+" "+H);svg.setAttribute("height",H);
-  svg.innerHTML=nodes.map((c,i)=>{const e=c.e,r=c.r*s,cx=(c.x-bx)*s,cy=(c.y-by)*s+2,sc=score(e).main,hist=e.basis==="window";
-    return `<g transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)})"><g class="b grow${hist?" hist":""}" style="--i:${i}" tabindex="0" role="button" data-id="${e.id}" aria-label="${esc(e.name)}: ${sc} deaths per year">`+
-      `<circle r="${(hist?r-1.25:r).toFixed(1)}"/><text class="bn" y="${(-c.fs*.12).toFixed(1)}" font-size="${c.fs.toFixed(1)}">${esc(e.name)}</text>`+
+  svg.innerHTML=nodes.map((c,i)=>{const e=c.e,r=c.r*s,cx=(c.x-bx)*s,cy=(c.y-by)*s+2,sc=score(e).main;
+    return `<g transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)})"><g class="b grow${e.hollow?" hollow":""}" style="--i:${i}" tabindex="0" role="button" data-id="${e.id}" aria-label="${esc(e.name)}: ${sc} deaths ${T().unit}">`+
+      `<circle r="${(e.hollow?r-1.25:r).toFixed(1)}"/><text class="bn" y="${(-c.fs*.12).toFixed(1)}" font-size="${c.fs.toFixed(1)}">${esc(e.name)}</text>`+
       `<text class="bv" y="${(c.fs*.9).toFixed(1)}" font-size="${(c.fs*.84).toFixed(1)}">${sc}</text></g></g>`;}).join("");
   const rest=E.slice(N),px=e=>2*s*Math.sqrt(e.sort),g=Math.max(26,Math.ceil(Math.max(...rest.map(px)))+8);
   list.style.setProperty("--g",g+"px");
-  list.innerHTML=rest.map((e,i)=>{const d=px(e),h=Math.max(20,Math.ceil(d)+2),hollow=e.basis==="window"&&d>=7;
+  list.innerHTML=rest.map((e,i)=>{const d=px(e),h=Math.max(20,Math.ceil(d)+2),hollow=e.hollow&&d>=7;
     return `<li class="${e.type==="AI"?"ai":""}" style="--i:${i}" data-id="${e.id}" tabindex="0" role="button"><svg width="${g}" height="${h}" viewBox="${-g/2} ${-h/2} ${g} ${h}" aria-hidden="true">`+
       (d<6?`<circle class="ring" r="7"/>`:"")+
       `<circle r="${(d/2).toFixed(2)}" fill="${hollow?"none":"#fff"}"${hollow?' stroke="#fff" stroke-width="2"':""}/></svg>`+
       `<b>${esc(e.name)}</b><span>${score(e).main}</span></li>`;}).join("");
-  const aipx=px(BY.ai);
-  $("#cap").textContent="Area is proportional to deaths per year. At this scale the dot for AI systems is "+(aipx<.1?"less than 0.1":aipx.toFixed(1))+" px wide, so every dot under 6 px is ringed to show where it is.";
-  stage.parentNode.classList.toggle("anim",!!animate);
+  const aipx=px(byId("ai"));
+  $("#cap").textContent="Area is proportional to "+T().label.toLowerCase()+". At this scale the dot for AI systems is "+(aipx<.1?"less than 0.1":aipx.toFixed(1))+" px wide, so every dot under 6 px is ringed to show where it is.";
+  $("#keys").innerHTML=`<span><i></i>${T().keys[0]}</span><span><i class="h"></i>${T().keys[1]}</span>`;
+  const fig=stage.parentNode;fig.classList.remove("anim");
+  if(animate){void fig.offsetWidth;fig.classList.add("anim");}
 }
 function tipFor(el,ev){
-  const tip=$("#tip"),e=el&&BY[el.dataset.id];
+  const tip=$("#tip"),e=el&&byId(el.dataset.id);
   if(!e){tip.style.display="none";return;}
-  tip.innerHTML=`<b>${esc(e.name)}: ${score(e).main} a year</b>${esc(e.measure)}<i>${esc(basis(e))}. One death every ${every(e)}.</i>`;
+  tip.innerHTML=`<b>${esc(e.name)}: ${score(e).main} ${T().unit}</b>${esc(e.measure)}<i>${state.track==="year"?esc(e.basis)+". One death every "+every(e)+".":esc(e.period)+"."}</i>`;
   tip.style.display="block";
   const st=$("#stage").getBoundingClientRect(),r=el.getBoundingClientRect();
   let x=(ev&&ev.clientX?ev.clientX:r.left+r.width/2)-st.left+14,y=(ev&&ev.clientY?ev.clientY:r.top)-st.top+14;
@@ -460,76 +474,96 @@ stage.addEventListener("click",ev=>{const el=pick(ev);if(el)openRow(el.dataset.i
 stage.addEventListener("keydown",ev=>{const el=pick(ev);if(el&&(ev.key==="Enter"||ev.key===" ")){ev.preventDefault();openRow(el.dataset.id);}});
 
 /* ---------- leaderboard ---------- */
-const pos=v=>state.scale==="log"?Math.log10(Math.max(v,1))/LOG_DECADES*100:v/LIN.max*100;
+const pos=v=>state.scale==="log"?Math.log10(Math.max(v,1))/T().decades*100:v/T().lin.max*100;
 function geometry(e){
-  const r=e.rate,lo=pos(r.lo),hi=pos(r.hi),hasPt=r.pt!=null||single(r),p=pos(r.pt??r.lo);
+  const lo=pos(e.lo),hi=pos(e.hi),hasPt=e.pt!=null||single(e),p=pos(e.pt??e.lo);
   if(state.scale==="log") return {
-    rng:single(r)?"left:"+lo+"%;width:0;opacity:0":"left:calc("+lo+"% - 5.5px);width:calc("+(hi-lo)+"% + 11px);opacity:1",
+    rng:single(e)?"left:"+lo+"%;width:0;opacity:0":"left:calc("+lo+"% - 5.5px);width:calc("+(hi-lo)+"% + 11px);opacity:1",
     pt:"left:calc("+p+"% - 5.5px);width:11px;opacity:"+(hasPt?1:0)};
-  return {rng:"left:0;width:"+hi+"%;opacity:"+(single(r)?0:1),pt:"left:0;width:max("+p+"%,2px);opacity:1"};
+  return {rng:"left:0;width:"+hi+"%;opacity:"+(single(e)?0:1),pt:"left:0;width:max("+p+"%,2px);opacity:1"};
 }
-const axis=()=>(state.scale==="log"?LOG_TICKS.map((t,i)=>[t,i/LOG_DECADES]):LIN.ticks.map((t,i)=>[t,i/LIN.n])).map(([t,f])=>`<span style="left:${f*100}%">${t}</span>`).join("");
-const grid=()=>state.scale==="log"?LOG_DECADES:LIN.n;
+const axis=()=>(state.scale==="log"?T().ticks.map((t,i)=>[t,i/T().decades]):T().lin.ticks.map((t,i)=>[t,i/T().lin.n])).map(([t,f])=>`<span style="left:${f*100}%">${t}</span>`).join("");
+const grid=()=>state.scale==="log"?T().decades:T().lin.n;
 function renderBoard(){
-  const el=$("#board"),open=new Set([...el.querySelectorAll("details[open]")].map(d=>d.dataset.id));
-  let list=E.filter(e=>state.type==="All"||e.type===state.type);
+  const el=$("#board"),year=state.track==="year",open=new Set([...el.querySelectorAll("details[open]")].map(d=>d.dataset.id));
+  let list=rows().filter(e=>state.type==="All"||e.type===state.type);
   if(!state.desc) list=[...list].reverse();
-  el.classList.toggle("lin",state.scale==="lin");
+  el.className="board "+state.track+(state.scale==="lin"?" lin":"");
   el.innerHTML=`<div class="bhead"><span class="hx">#</span><span>Entry</span>`+
-    `<button type="button" class="sort" id="sort" title="Reverse the order">Deaths per year ${state.desc?"↓":"↑"}<small>lower is better</small></button>`+
-    `<div class="axis" aria-hidden="true">${axis()}</div><span class="hx">One death every<small>live count since you arrived</small></span><span class="hx">Basis and source</span><span class="hx"></span></div>`+
-    list.map(e=>{const s=score(e),g=geometry(e),r=e.rate,n=expected(e),live=e.basis==="annual";
+    `<button type="button" class="sort" id="sort" title="Reverse the order">${T().label} ${state.desc?"↓":"↑"}<small>lower is better</small></button>`+
+    `<div class="axis" aria-hidden="true">${axis()}</div>`+
+    (year?`<span class="hx">One death every<small>live count since you arrived</small></span><span class="hx">Basis and source</span>`:`<span class="hx">Period</span><span class="hx">Source</span>`)+
+    `<span class="hx"></span></div>`+
+    list.map(e=>{const s=score(e),g=geometry(e),n=year?expected(e):0;
+      const c5=year?`<span class="lv"><span>${every(e)}</span>${e.hollow?`<i>average</i>`:`<i class="live" data-id="${e.id}" data-c="${n}"><b>${n.toLocaleString("en-US")}</b> since you arrived</i>`}</span>`
+                   :`<span class="lv"><span>${esc(e.period)}</span><i>${e.hollow?"fixed period":"still counting"}</i></span>`;
+      const c6=year?`<span class="bs"><span>${esc(e.basis)}</span><i>${esc(e.source)}</i></span>`:`<span class="bs"><span>${esc(e.source)}</span></span>`;
       return `<details class="row${e.type==="AI"?" ai":""}" data-id="${e.id}"${open.has(e.id)?" open":""}><summary>`+
         `<span class="rk">${e.rank}</span>`+
         `<span class="nm"><b>${esc(e.name)}</b><i>${esc(e.measure)}</i></span>`+
         `<span class="sc"><b${s.main.length>8?' class="long"':""}>${s.main}</b>${s.sub?`<i>${s.sub}</i>`:""}</span>`+
-        `<span class="plot"><span class="pin" style="--n:${grid()}"><i class="rng${!single(r)&&r.pt==null?" solo":""}" style="${g.rng}"></i><i class="pt" style="${g.pt}"></i></span></span>`+
-        `<span class="lv"><span>${every(e)}</span>${live?`<i class="live" data-id="${e.id}" data-c="${n}"><b>${n.toLocaleString("en-US")}</b> since you arrived</i>`:`<i>past period</i>`}</span>`+
-        `<span class="bs"><span>${esc(basis(e))}</span><i>${esc(e.source)}</i></span>`+
-        `<span class="tg" aria-hidden="true">+</span></summary>`+
-        `<div class="more"><p class="calc">${esc(calc(e))} One death every ${every(e)}.</p><p>${esc(e.note)}</p>`+
+        `<span class="plot"><span class="pin" style="--n:${grid()}"><i class="rng${!single(e)&&e.pt==null?" solo":""}" style="${g.rng}"></i><i class="pt" style="${g.pt}"></i></span></span>`+
+        c5+c6+`<span class="tg" aria-hidden="true">+</span></summary>`+
+        `<div class="more"><p class="calc">${esc(calc(e))}${year?" One death every "+every(e)+".":""}</p><p>${esc(e.note)}</p>`+
         `<p class="refs">${e.refs.map(x=>`<a href="${esc(x.url)}">${esc(x.label)}</a>`).join("; ")}.</p></div></details>`;
     }).join("");
 }
 function updateMarks(){
   const el=$("#board");el.classList.toggle("lin",state.scale==="lin");
   el.querySelector(".axis").innerHTML=axis();
-  el.querySelectorAll("details").forEach(d=>{const g=geometry(BY[d.dataset.id]);
+  el.querySelectorAll("details").forEach(d=>{const g=geometry(byId(d.dataset.id));
     d.querySelector(".pin").style.setProperty("--n",grid());
     d.querySelector(".rng").style.cssText=g.rng;d.querySelector(".pt").style.cssText=g.pt;});
 }
 function tick(){
-  const t=elapsed(),m=Math.floor(t/60),s=Math.floor(t%60);
-  $("#clock").textContent=(m?m+" min ":"")+s+" s";
-  document.querySelectorAll(".live").forEach(n=>{const c=expected(BY[n.dataset.id]);
-    if(+n.dataset.c!==c){n.dataset.c=c;n.firstChild.textContent=c.toLocaleString("en-US");n.classList.remove("tick");void n.offsetWidth;n.classList.add("tick");}});
+  const t=elapsed(),m=Math.floor(t/60),s=Math.floor(t%60),c=$("#clock");
+  if(c) c.textContent=(m?m+" min ":"")+s+" s";
+  document.querySelectorAll(".live").forEach(n=>{const e=byId(n.dataset.id);if(!e)return;const v=expected(e);
+    if(+n.dataset.c!==v){n.dataset.c=v;n.firstChild.textContent=v.toLocaleString("en-US");n.classList.remove("tick");void n.offsetWidth;n.classList.add("tick");}});
 }
 function renderChips(){
-  const types=["All",...["Substance","Technology","Nature","Regime","AI"].filter(t=>E.some(e=>e.type===t))];
+  const E=rows(),types=["All",...["Substance","Technology","Nature","Regime","AI"].filter(t=>E.some(e=>e.type===t))];
   $("#chips").innerHTML=types.map(t=>`<button type="button" data-v="${t}" aria-pressed="${t===state.type}">${t}<span>${t==="All"?E.length:E.filter(e=>e.type===t).length}</span></button>`).join("");
 }
+function renderTabs(){
+  const html=long=>Object.entries(TRACKS).map(([k,t])=>`<button type="button" role="tab" data-v="${k}" aria-selected="${k===state.track}">${long?t.label:t.tab}</button>`).join("");
+  $("#tabs-hero").innerHTML=html(true);$("#tabs-board").innerHTML=html(false);
+}
 function renderHeader(){
-  const ai=BY.ai,cars=BY.cars,mins=ai.sort/(cars.sort/525600);
+  const E=rows(),ai=byId("ai"),cars=D.per_year.find(e=>e.id==="cars"),mins=Math.round(ai.sort/(cars.sort/525600));
   const ord=n=>n+(["th","st","nd","rd"][(n%100>10&&n%100<14)?0:n%10]||"th");
-  $("#result").textContent="Result: AI systems rank "+ord(ai.rank)+" of "+E.length+", with "+full(ai.sort)+" deaths attributed in "+ai.period+", all alleged and none confirmed by an official finding. Road traffic causes that many every "+Math.round(mins)+" minutes.";
-  $("#updated").textContent=new Date(D.updated+"T00:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
+  const confirmed=D.systems.rows.reduce((a,r)=>a+r.confirmed,0);
+  $("#result").textContent="AI systems rank "+ord(ai.rank)+" of "+E.length+" on "+T().label.toLowerCase()+", with "+full(ai.sort)+" deaths attributed "+
+    (state.track==="year"?"in "+ai.period+", all alleged and none confirmed by an official finding.":"since 2016, "+confirmed+" of them confirmed by an official finding.")+
+    " Road traffic causes that many every "+mins+" minutes.";
+  $("#board-title").textContent=T().label;
+  $("#board-sub").innerHTML=T().sub;
 }
 function renderSystems(){
-  const S=D.systems,rows=[...S.rows].sort((a,b)=>(b.confirmed+b.alleged)-(a.confirmed+a.alleged)),max=Math.max(...rows.map(r=>r.confirmed+r.alleged));
+  const S=D.systems,list=[...S.rows].sort((a,b)=>(b.confirmed+b.alleged)-(a.confirmed+a.alleged)),max=Math.max(...list.map(r=>r.confirmed+r.alleged));
   const n=v=>`<td class="n${v?"":" z"}">${v}</td>`;
   $("#sys-sub").textContent="Deaths attributed to individual AI systems, "+S.period+". Source: "+S.source+".";
-  $("#sys").innerHTML=rows.map(r=>`<tr><td class="s"><b>${esc(r.system)}</b><span class="m">${esc(r.developer)}, ${esc(r.type.toLowerCase())}${r.other?". "+esc(r.other):""}</span></td>`+
+  $("#sys").innerHTML=list.map(r=>`<tr><td class="s"><b>${esc(r.system)}</b><span class="m">${esc(r.developer)}, ${esc(r.type.toLowerCase())}${r.other?". "+esc(r.other):""}</span></td>`+
     `<td class="d">${esc(r.developer)}</td><td class="d">${esc(r.type)}</td>`+
     `<td class="g"><span class="bz">${r.confirmed?`<i class="c" style="width:${r.confirmed/max*100}%"></i>`:""}${r.alleged?`<i class="a" style="width:${r.alleged/max*100}%"></i>`:""}</span></td>`+
     n(r.confirmed)+n(r.alleged)+n(r.confirmed+r.alleged)+`<td class="n d z">${r.since}</td><td class="o">${esc(r.other)}</td></tr>`).join("");
-  const sum=k=>rows.reduce((a,r)=>a+r[k],0);
+  const sum=k=>list.reduce((a,r)=>a+r[k],0);
   $("#sysfoot").innerHTML=`<tr><td>All systems</td><td class="d"></td><td class="d"></td><td></td><td class="n">${sum("confirmed")}</td><td class="n">${sum("alleged")}</td><td class="n">${sum("confirmed")+sum("alleged")}</td><td class="d"></td><td class="o"></td></tr>`;
 }
-function renderRefs(){
-  const seen=new Map();
-  [...E.flatMap(e=>e.refs),...D.extra_refs].forEach(r=>seen.has(r.url)||seen.set(r.url,r.label));
+function renderStatic(){
+  const seen=new Map(),date=s=>new Date(s+"T00:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
+  [...D.per_year.flatMap(e=>e.refs),...D.total.flatMap(e=>e.refs),...D.extra_refs].forEach(r=>seen.has(r.url)||seen.set(r.url,r.label));
   $("#refs").innerHTML=[...seen].sort((a,b)=>a[1].localeCompare(b[1])).map(([u,l])=>`<li><a href="${esc(u)}">${esc(l)}</a></li>`).join("");
+  $("#updated").textContent=date(D.updated);$("#snap").textContent=date(D.ai_snapshot);
 }
+function setTrack(k){
+  if(k===state.track||!TRACKS[k])return;
+  state.track=k;state.type="All";
+  history.replaceState(null,"",k==="total"?"#total":location.pathname+location.search);
+  renderTabs();renderHeader();renderChips();$("#board").innerHTML="";renderBoard();tick();
+  if(drawn) drawScale(true);
+}
+for(const id of ["#tabs-hero","#tabs-board"]) $(id).addEventListener("click",ev=>{const b=ev.target.closest("button");if(b){setTrack(b.dataset.v);const again=$(id).querySelector('[data-v="'+b.dataset.v+'"]');if(again)again.focus();}});
 $("#chips").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;state.type=b.dataset.v;renderChips();renderBoard();});
 $("#scale").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b||b.dataset.v===state.scale)return;
   state.scale=b.dataset.v;[...$("#scale").children].forEach(x=>x.setAttribute("aria-pressed",x===b));updateMarks();});
@@ -538,13 +572,13 @@ $("#copy").addEventListener("click",async()=>{const b=$("#copy");
   try{await navigator.clipboard.writeText($("#bib").textContent);b.textContent="Copied";}
   catch(e){const r=document.createRange();r.selectNodeContents($("#bib"));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent="Selected: press Ctrl+C or Cmd+C";}
   setTimeout(()=>b.textContent="Copy BibTeX",2400);});
-renderHeader();renderChips();renderBoard();renderSystems();renderRefs();
-setInterval(tick,250);tick();
 let drawn=false,lastW=0;
+renderTabs();renderHeader();renderChips();renderBoard();renderSystems();renderStatic();
+setInterval(tick,250);tick();
 const first=()=>{if(drawn)return;drawn=true;lastW=window.innerWidth;drawScale(true);};
 (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(first);
 setTimeout(first,1800);
-let rz;window.addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(drawn&&window.innerWidth!==lastW){lastW=window.innerWidth;textW={};drawScale(false);}},150);});
+let rz;window.addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(drawn&&window.innerWidth!==lastW){lastW=window.innerWidth;drawScale(false);}},150);});
 </script>
 </body>
 </html>

@@ -1,19 +1,12 @@
 {
-  "updated": "2026-11-16",
-  "metric": "Deaths per year. Annual estimates are used as reported; counts over a period are divided by the length of the period.",
-  "entries": [
+  "updated": "2026-11-27",
+  "ai_snapshot": "2026-11-15",
+  "per_year": [
     {
       "id": "tobacco",
       "name": "Tobacco",
       "type": "Substance",
       "measure": "Deaths attributable to tobacco",
-      "basis": "annual",
-      "period": "Annual estimate",
-      "count": {
-        "lo": 7000000,
-        "hi": 7000000
-      },
-      "floor": true,
       "source": "WHO",
       "refs": [
         {
@@ -21,19 +14,18 @@
           "url": "https://www.who.int/news-room/fact-sheets/detail/tobacco"
         }
       ],
-      "note": "WHO attributes more than seven million deaths a year to tobacco. The figure is a lower bound; earlier WHO material gives eight million, including 1.2 to 1.3 million non-smokers exposed to second-hand smoke."
+      "note": "WHO attributes more than seven million deaths a year to tobacco. The figure is a lower bound; earlier WHO material gives eight million, including 1.2 to 1.3 million non-smokers exposed to second-hand smoke.",
+      "lo": 7000000,
+      "hi": 7000000,
+      "period": "Annual estimate",
+      "floor": true,
+      "basis": "Annual estimate"
     },
     {
       "id": "alcohol",
       "name": "Alcohol",
       "type": "Substance",
       "measure": "Deaths attributable to alcohol",
-      "basis": "annual",
-      "period": "2019",
-      "count": {
-        "lo": 2600000,
-        "hi": 2600000
-      },
       "source": "WHO",
       "refs": [
         {
@@ -41,19 +33,17 @@
           "url": "https://www.who.int/news/item/25-06-2024-over-3-million-annual-deaths-due-to-alcohol-and-drug-use-majority-among-men"
         }
       ],
-      "note": "2.6 million deaths in 2019, 4.7% of all deaths that year."
+      "note": "2.6 million deaths in 2019, 4.7% of all deaths that year.",
+      "lo": 2600000,
+      "hi": 2600000,
+      "period": "2019",
+      "basis": "2019 data"
     },
     {
       "id": "cars",
       "name": "Cars",
       "type": "Technology",
       "measure": "Road traffic deaths, all vehicle types",
-      "basis": "annual",
-      "period": "2021",
-      "count": {
-        "lo": 1190000,
-        "hi": 1190000
-      },
       "source": "WHO",
       "refs": [
         {
@@ -61,19 +51,17 @@
           "url": "https://www.who.int/teams/social-determinants-of-health/safety-and-mobility/global-status-report-on-road-safety-2023"
         }
       ],
-      "note": "1.19 million deaths in 2021, down 5% since 2010. Pedestrians, cyclists and riders of two- and three-wheelers make up about half of the total."
+      "note": "1.19 million deaths in 2021, down 5% since 2010. Pedestrians, cyclists and riders of two- and three-wheelers make up about half of the total.",
+      "lo": 1190000,
+      "hi": 1190000,
+      "period": "2021",
+      "basis": "2021 data"
     },
     {
       "id": "falls",
       "name": "Falls",
       "type": "Nature",
       "measure": "Deaths from unintentional falls",
-      "basis": "annual",
-      "period": "Annual estimate",
-      "count": {
-        "lo": 684000,
-        "hi": 684000
-      },
       "source": "WHO",
       "refs": [
         {
@@ -81,19 +69,17 @@
           "url": "https://www.who.int/en/news-room/fact-sheets/detail/falls"
         }
       ],
-      "note": "WHO estimates 684,000 fatal falls a year. Falls due to assault or self-harm, and falls from animals, vehicles and burning buildings, are excluded."
+      "note": "WHO estimates 684,000 fatal falls a year. Falls due to assault or self-harm, and falls from animals, vehicles and burning buildings, are excluded.",
+      "lo": 684000,
+      "hi": 684000,
+      "period": "Annual estimate",
+      "basis": "Annual estimate"
     },
     {
       "id": "malaria",
       "name": "Malaria",
       "type": "Nature",
       "measure": "Malaria deaths",
-      "basis": "annual",
-      "period": "2024",
-      "count": {
-        "lo": 610000,
-        "hi": 610000
-      },
       "source": "WHO",
       "refs": [
         {
@@ -101,19 +87,17 @@
           "url": "https://www.who.int/teams/global-malaria-programme/reports/world-malaria-report-2025"
         }
       ],
-      "note": "610,000 deaths in 2024, up from 598,000 in 2023. Other mosquito-borne diseases are not included."
+      "note": "610,000 deaths in 2024, up from 598,000 in 2023. Other mosquito-borne diseases are not included.",
+      "lo": 610000,
+      "hi": 610000,
+      "period": "2024",
+      "basis": "2024 data"
     },
     {
       "id": "drowning",
       "name": "Drowning",
       "type": "Nature",
       "measure": "Drowning deaths",
-      "basis": "annual",
-      "period": "2021",
-      "count": {
-        "lo": 300000,
-        "hi": 300000
-      },
       "source": "WHO",
       "refs": [
         {
@@ -121,20 +105,17 @@
           "url": "https://www.who.int/teams/social-determinants-of-health/safety-and-mobility/global-report-on-drowning-prevention"
         }
       ],
-      "note": "About 300,000 deaths in 2021. The global drowning death rate has fallen 38% since 2000."
+      "note": "About 300,000 deaths in 2021. The global drowning death rate has fallen 38% since 2000.",
+      "lo": 300000,
+      "hi": 300000,
+      "period": "2021",
+      "basis": "2021 data"
     },
     {
       "id": "guns",
       "name": "Guns",
       "type": "Technology",
       "measure": "Firearm homicide, suicide and accidents",
-      "basis": "annual",
-      "period": "2016",
-      "count": {
-        "lo": 195000,
-        "hi": 276000,
-        "pt": 251000
-      },
       "source": "GBD 2016",
       "refs": [
         {
@@ -142,19 +123,18 @@
           "url": "https://core.ac.uk/download/161124096.pdf"
         }
       ],
-      "note": "251,000 deaths in 2016, with a 95% uncertainty interval of 195,000 to 276,000: 64% homicide, 27% suicide, 9% unintentional."
+      "note": "251,000 deaths in 2016, with a 95% uncertainty interval of 195,000 to 276,000: 64% homicide, 27% suicide, 9% unintentional.",
+      "lo": 195000,
+      "hi": 276000,
+      "period": "2016",
+      "pt": 251000,
+      "basis": "2016 data"
     },
     {
       "id": "snakes",
       "name": "Snakes",
       "type": "Nature",
       "measure": "Deaths from snakebite envenoming",
-      "basis": "annual",
-      "period": "Annual estimate",
-      "count": {
-        "lo": 81000,
-        "hi": 138000
-      },
       "source": "WHO",
       "refs": [
         {
@@ -162,19 +142,17 @@
           "url": "https://www.who.int/teams/control-of-neglected-tropical-diseases/snakebite-envenoming/prevalence"
         }
       ],
-      "note": "WHO gives a range of 81,000 to 138,000 and describes the underlying data as fragmented."
+      "note": "WHO gives a range of 81,000 to 138,000 and describes the underlying data as fragmented.",
+      "lo": 81000,
+      "hi": 138000,
+      "period": "Annual estimate",
+      "basis": "Annual estimate"
     },
     {
       "id": "knives",
       "name": "Knives",
       "type": "Technology",
       "measure": "Homicides with knives and sharp objects",
-      "basis": "annual",
-      "period": "2017",
-      "count": {
-        "lo": 97000,
-        "hi": 97000
-      },
       "source": "UNODC",
       "refs": [
         {
@@ -182,19 +160,17 @@
           "url": "https://www.unodc.org/unodc/en/data-and-analysis/global-study-on-homicide.html"
         }
       ],
-      "note": "About 97,000 homicides in 2017, roughly a fifth of the 464,000 recorded that year. Suicides and accidents are not included, so this entry has a narrower scope than Guns."
+      "note": "About 97,000 homicides in 2017, roughly a fifth of the 464,000 recorded that year. Suicides and accidents are not included, so this entry has a narrower scope than Guns.",
+      "lo": 97000,
+      "hi": 97000,
+      "period": "2017",
+      "basis": "2017 data"
     },
     {
       "id": "rabies",
       "name": "Rabies",
       "type": "Nature",
       "measure": "Human rabies deaths, 99% from dog bites",
-      "basis": "annual",
-      "period": "Annual estimate",
-      "count": {
-        "lo": 59000,
-        "hi": 59000
-      },
       "source": "WHO",
       "refs": [
         {
@@ -202,19 +178,17 @@
           "url": "https://www.who.int/News-Room/Fact-Sheets/Detail/Rabies"
         }
       ],
-      "note": "WHO estimates 59,000 deaths a year and describes the figure as a likely underestimate."
+      "note": "WHO estimates 59,000 deaths a year and describes the figure as a likely underestimate.",
+      "lo": 59000,
+      "hi": 59000,
+      "period": "Annual estimate",
+      "basis": "Annual estimate"
     },
     {
       "id": "sharks",
       "name": "Sharks",
       "type": "Nature",
       "measure": "Confirmed shark-related deaths",
-      "basis": "annual",
-      "period": "2025",
-      "count": {
-        "lo": 12,
-        "hi": 12
-      },
       "source": "ISAF",
       "refs": [
         {
@@ -222,20 +196,17 @@
           "url": "https://www.floridamuseum.ufl.edu/shark-attacks/yearly-worldwide-summary/"
         }
       ],
-      "note": "12 confirmed deaths in 2025, nine of them from unprovoked bites. The ten-year average for unprovoked deaths is six."
+      "note": "12 confirmed deaths in 2025, nine of them from unprovoked bites. The ten-year average for unprovoked deaths is six.",
+      "lo": 12,
+      "hi": 12,
+      "period": "2025",
+      "basis": "2025 data"
     },
     {
       "id": "ai",
       "name": "AI systems",
       "type": "AI",
       "measure": "Deaths attributed to a machine-learning system",
-      "basis": "annual",
-      "period": "2025",
-      "count": {
-        "lo": 14,
-        "hi": 20,
-        "pt": 14
-      },
       "source": "hasaikilledanyone.com",
       "refs": [
         {
@@ -251,20 +222,37 @@
           "url": "https://www.tesladeaths.com/"
         }
       ],
-      "note": "The primary tracker lists 14 deaths dated 2025. All involve chatbots and all are alleged; none has an official finding. Wikipedia's list of chatbot-linked deaths has 20 for the same year, which sets the upper bound. No source gives a 2025 count for driver-assistance deaths, so none are included. Adding every Tesla Autopilot or FSD death that tesladeaths.com records for any year (65) would raise the score to 85 and move the entry up one place."
+      "note": "The primary tracker lists 14 deaths dated 2025. All involve chatbots and all are alleged; none has an official finding. Wikipedia's list of chatbot-linked deaths has 20 for the same year, which sets the upper bound. No source gives a 2025 count for driver-assistance deaths, so none are included. Adding every Tesla Autopilot or FSD death that tesladeaths.com records for any year (65) would raise the score to 79 and move the entry up one place.",
+      "lo": 14,
+      "hi": 20,
+      "period": "2025",
+      "pt": 14,
+      "basis": "2025 data"
+    },
+    {
+      "id": "hiv",
+      "name": "HIV/AIDS",
+      "type": "Nature",
+      "measure": "Deaths from AIDS-related illnesses",
+      "lo": 430000,
+      "hi": 780000,
+      "pt": 570000,
+      "period": "2025",
+      "basis": "2025 data",
+      "source": "UNAIDS",
+      "refs": [
+        {
+          "label": "UNAIDS, Global HIV & AIDS statistics fact sheet (2026)",
+          "url": "https://www.unaids.org/en/resources/fact-sheet"
+        }
+      ],
+      "note": "570,000 deaths in 2025, with an uncertainty range of 430,000 to 780,000. Annual deaths are down 73% from the 2004 peak."
     },
     {
       "id": "selfies",
       "name": "Selfies",
       "type": "Technology",
       "measure": "Deaths while taking a selfie",
-      "basis": "window",
-      "period": "2011–2017",
-      "years": 6.17,
-      "count": {
-        "lo": 259,
-        "hi": 259
-      },
       "source": "Bansal et al. 2018",
       "refs": [
         {
@@ -272,20 +260,41 @@
           "url": "https://www.cbsnews.com/sacramento/news/250-selfie-deaths-since-2011/"
         }
       ],
-      "note": "259 deaths in 137 incidents, found in English-language news reports from October 2011 to November 2017. The authors consider it an undercount."
+      "note": "An average, not a current estimate: 259 deaths in 137 incidents found in English-language news reports. The authors consider it an undercount.",
+      "lo": 42,
+      "hi": 42,
+      "period": "2011–2017",
+      "basis": "Average, 2011–2017",
+      "hollow": true,
+      "calc": "259 deaths over 6.17 years (October 2011 to November 2017) = 42 per year."
     },
+    {
+      "id": "robots",
+      "name": "Industrial robots",
+      "type": "Technology",
+      "measure": "Workplace deaths, United States only",
+      "source": "Layne 2023",
+      "refs": [
+        {
+          "label": "Layne, Robot-related fatalities at work in the United States, 1992–2017, Am J Ind Med (2023)",
+          "url": "https://stacks.cdc.gov/view/cdc/230667"
+        }
+      ],
+      "note": "An average for the United States only, from occupational fatality records. Conventional automation, listed for comparison; it does not count towards the AI score.",
+      "lo": 1.5769230769230769,
+      "hi": 1.5769230769230769,
+      "period": "1992–2017",
+      "basis": "Average, 1992–2017",
+      "hollow": true,
+      "calc": "41 deaths over 26 years (1992 to 2017) = 1.6 per year."
+    }
+  ],
+  "total": [
     {
       "id": "smallpox",
       "name": "Smallpox",
       "type": "Nature",
       "measure": "Deaths in the twentieth century",
-      "basis": "window",
-      "period": "1900–1977",
-      "years": 78,
-      "count": {
-        "lo": 300000000,
-        "hi": 300000000
-      },
       "source": "WHO",
       "refs": [
         {
@@ -293,20 +302,114 @@
           "url": "https://origins.osu.edu/watch/who-and-end-smallpox"
         }
       ],
-      "note": "An estimated 300 million deaths in the twentieth century. The last natural case was in 1977 and WHO declared the disease eradicated in 1980."
+      "note": "An estimated 300 million deaths in the twentieth century. The last natural case was in 1977 and WHO declared the disease eradicated in 1980.",
+      "lo": 300000000,
+      "hi": 300000000,
+      "period": "1900–1977",
+      "hollow": true
+    },
+    {
+      "id": "malaria",
+      "name": "Malaria",
+      "type": "Nature",
+      "measure": "Deaths in the twentieth century",
+      "lo": 150000000,
+      "hi": 300000000,
+      "period": "1900–1999",
+      "hollow": true,
+      "source": "Carter & Mendis 2002",
+      "refs": [
+        {
+          "label": "Carter & Mendis, Evolutionary and historical aspects of the burden of malaria, Clin Microbiol Rev (2002)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC126857"
+        }
+      ],
+      "note": "Between 150 and 300 million deaths in the twentieth century, 2 to 5% of all deaths in that period. Each regional figure behind the estimate carries a margin of error of about a factor of two."
+    },
+    {
+      "id": "tobacco",
+      "name": "Tobacco",
+      "type": "Substance",
+      "measure": "Deaths in the twentieth century",
+      "lo": 100000000,
+      "hi": 100000000,
+      "period": "1900–1999",
+      "hollow": true,
+      "source": "WHO",
+      "refs": [
+        {
+          "label": "WHO estimate, as reported by AFP/Rappler",
+          "url": "https://www.rappler.com/world/33462-smoking-deaths-who/"
+        }
+      ],
+      "note": "WHO's estimate for the twentieth century. On current trends it projects up to a billion deaths in the twenty-first."
+    },
+    {
+      "id": "cars",
+      "name": "Cars",
+      "type": "Technology",
+      "measure": "Road traffic deaths since the first automobiles",
+      "lo": 50000000,
+      "hi": 50000000,
+      "floor": true,
+      "period": "1890s to date",
+      "hollow": false,
+      "source": "WHO",
+      "refs": [
+        {
+          "label": "WHO commentary, It's time to get serious in addressing the leading killer of our youth",
+          "url": "https://www.who.int/news-room/commentaries/detail/it-s-time-to-get-serious-in-addressing-the-leading-killer-of-our-youth"
+        }
+      ],
+      "note": "WHO says more than 50 million people have died on the world's roads since the automobile appeared at the end of the nineteenth century. It is a lower bound, and the count rises by about a million every ten months."
+    },
+    {
+      "id": "flu1918",
+      "name": "1918 influenza",
+      "type": "Nature",
+      "measure": "Deaths in the 1918 to 1920 pandemic",
+      "lo": 17400000,
+      "hi": 100000000,
+      "pt": 50000000,
+      "period": "1918–1920",
+      "hollow": true,
+      "source": "CDC; published estimates",
+      "refs": [
+        {
+          "label": "CDC, History of the 1918 flu pandemic",
+          "url": "https://archive.cdc.gov/www_cdc_gov/flu/pandemic-resources/1918-commemoration/1918-pandemic-history.htm"
+        },
+        {
+          "label": "Our World in Data, The Spanish flu: the global impact of the largest influenza pandemic in history",
+          "url": "https://ourworldindata.org/spanish-flu-largest-influenza-pandemic-in-history"
+        }
+      ],
+      "note": "The CDC gives at least 50 million deaths. Published estimates run from 17.4 million (Spreeuwenberg and colleagues, 2018) to as many as 100 million (Johnson and Mueller, 2002)."
+    },
+    {
+      "id": "hiv",
+      "name": "HIV/AIDS",
+      "type": "Nature",
+      "measure": "Deaths from AIDS-related illnesses since the epidemic began",
+      "lo": 33800000,
+      "hi": 61100000,
+      "pt": 44200000,
+      "period": "1981 to date",
+      "hollow": false,
+      "source": "UNAIDS",
+      "refs": [
+        {
+          "label": "UNAIDS, Global HIV & AIDS statistics fact sheet (2026)",
+          "url": "https://www.unaids.org/en/resources/fact-sheet"
+        }
+      ],
+      "note": "44.2 million deaths since the start of the epidemic, with an uncertainty range of 33.8 to 61.1 million."
     },
     {
       "id": "mao",
       "name": "Mao Zedong",
       "type": "Regime",
       "measure": "Great Leap Forward famine deaths, China",
-      "basis": "window",
-      "period": "1959–1961",
-      "years": 3,
-      "count": {
-        "lo": 15000000,
-        "hi": 55000000
-      },
       "source": "Published estimates",
       "refs": [
         {
@@ -314,20 +417,17 @@
           "url": "https://en.wikipedia.org/wiki/Great_Chinese_Famine"
         }
       ],
-      "note": "Estimates of famine deaths range from 15 to 55 million; Dikötter's archival study argues for at least 45 million. How much is attributable to policy rather than weather is disputed. Deaths in other campaigns are not included."
+      "note": "Estimates of famine deaths range from 15 to 55 million; Dikötter's archival study argues for at least 45 million. How much is attributable to policy rather than weather is disputed. Deaths in other campaigns are not included.",
+      "lo": 15000000,
+      "hi": 55000000,
+      "period": "1959–1961",
+      "hollow": true
     },
     {
       "id": "hitler",
       "name": "Adolf Hitler",
       "type": "Regime",
       "measure": "People murdered by the Nazi regime",
-      "basis": "window",
-      "period": "1933–1945",
-      "years": 12.3,
-      "count": {
-        "lo": 17000000,
-        "hi": 17000000
-      },
       "source": "USHMM",
       "refs": [
         {
@@ -339,20 +439,36 @@
           "url": "https://statista.com/chart/24024/number-of-victims-nazi-regime"
         }
       ],
-      "note": "About 17 million people, including six million Jews, following USHMM estimates by victim group. Military and other civilian deaths in the Second World War are not included."
+      "note": "About 17 million people, including six million Jews, following USHMM estimates by victim group. Military and other civilian deaths in the Second World War are not included.",
+      "lo": 17000000,
+      "hi": 17000000,
+      "period": "1933–1945",
+      "hollow": true
+    },
+    {
+      "id": "covid",
+      "name": "COVID-19",
+      "type": "Nature",
+      "measure": "Excess deaths associated with the pandemic",
+      "lo": 13300000,
+      "hi": 16600000,
+      "pt": 14900000,
+      "period": "2020–2021",
+      "hollow": true,
+      "source": "WHO",
+      "refs": [
+        {
+          "label": "WHO, 14.9 million excess deaths associated with the COVID-19 pandemic in 2020 and 2021",
+          "url": "https://www.who.int/news/item/05-05-2022-14.9-million-excess-deaths-were-associated-with-the-COVID-19-pandemic-in-2020-and-2021"
+        }
+      ],
+      "note": "WHO's estimate of excess mortality for the first two years only, with a range of 13.3 to 16.6 million. It includes deaths caused indirectly by the pandemic. Governments reported 5.4 million COVID-19 deaths in the same period."
     },
     {
       "id": "stalin",
       "name": "Joseph Stalin",
       "type": "Regime",
       "measure": "Executions, camps, deportations and famine",
-      "basis": "window",
-      "period": "1924–1953",
-      "years": 29,
-      "count": {
-        "lo": 6000000,
-        "hi": 20000000
-      },
       "source": "Published estimates",
       "refs": [
         {
@@ -360,21 +476,17 @@
           "url": "https://en.wikipedia.org/wiki/Excess_mortality_under_Joseph_Stalin"
         }
       ],
-      "note": "Estimates based on Soviet archives cluster at six to nine million, including famine deaths. Earlier estimates were 20 million or more. Soviet deaths in the Second World War are not included."
+      "note": "Estimates based on Soviet archives cluster at six to nine million, including famine deaths. Earlier estimates were 20 million or more. Soviet deaths in the Second World War are not included.",
+      "lo": 6000000,
+      "hi": 20000000,
+      "period": "1924–1953",
+      "hollow": true
     },
     {
       "id": "polpot",
       "name": "Pol Pot",
       "type": "Regime",
       "measure": "Deaths under the Khmer Rouge, Cambodia",
-      "basis": "window",
-      "period": "1975–1979",
-      "years": 3.75,
-      "count": {
-        "lo": 1200000,
-        "hi": 2800000,
-        "pt": 1700000
-      },
       "source": "Kiernan; Heuveline",
       "refs": [
         {
@@ -382,20 +494,18 @@
           "url": "https://newsroom.ucla.edu/releases/ucla-demographer-produces-best-estimate-yet-of-cambodias-death-toll-under-pol-pot"
         }
       ],
-      "note": "Kiernan estimates about 1.7 million deaths between April 1975 and January 1979. Heuveline's demographic analysis gives a range of 1.2 to 2.8 million."
+      "note": "Kiernan estimates about 1.7 million deaths between April 1975 and January 1979. Heuveline's demographic analysis gives a range of 1.2 to 2.8 million.",
+      "lo": 1200000,
+      "hi": 2800000,
+      "period": "1975–1979",
+      "hollow": true,
+      "pt": 1700000
     },
     {
       "id": "nuclear",
       "name": "Nuclear weapons",
       "type": "Technology",
       "measure": "Hiroshima and Nagasaki bombings",
-      "basis": "window",
-      "period": "1945–2026",
-      "years": 81.3,
-      "count": {
-        "lo": 110000,
-        "hi": 210000
-      },
       "source": "Wellerstein 2020",
       "refs": [
         {
@@ -403,20 +513,17 @@
           "url": "https://thebulletin.org/2020/08/counting-the-dead-at-hiroshima-and-nagasaki/"
         }
       ],
-      "note": "Credible estimates for the two bombings cluster at 110,000 and 210,000. The period runs from first use to the present, so the rate is an average over 81 years in which the weapons were used twice."
+      "note": "Credible estimates for the Hiroshima and Nagasaki bombings cluster at 110,000 and 210,000. The weapons have not been used in war since.",
+      "lo": 110000,
+      "hi": 210000,
+      "period": "1945",
+      "hollow": true
     },
     {
       "id": "mcas",
       "name": "Boeing MCAS",
       "type": "Technology",
       "measure": "Two 737 MAX crashes attributed to MCAS",
-      "basis": "window",
-      "period": "2017–2019",
-      "years": 1.81,
-      "count": {
-        "lo": 346,
-        "hi": 346
-      },
       "source": "Accident reports",
       "refs": [
         {
@@ -424,20 +531,62 @@
           "url": "https://en.wikipedia.org/wiki/Boeing_737_MAX_groundings"
         }
       ],
-      "note": "Lion Air 610 (189 deaths) and Ethiopian Airlines 302 (157 deaths). MCAS is conventional flight-control software, not machine learning, and is listed for comparison. The period runs from the aircraft's first commercial flight in May 2017 to its grounding in March 2019."
+      "note": "Lion Air 610 (189 deaths) and Ethiopian Airlines 302 (157 deaths). MCAS is conventional flight-control software, not machine learning, and is listed for comparison.",
+      "lo": 346,
+      "hi": 346,
+      "period": "2018–2019",
+      "hollow": true
+    },
+    {
+      "id": "selfies",
+      "name": "Selfies",
+      "type": "Technology",
+      "measure": "Deaths while taking a selfie",
+      "source": "Bansal et al. 2018",
+      "refs": [
+        {
+          "label": "Bansal et al., J Family Med Prim Care (2018), as reported by CBS",
+          "url": "https://www.cbsnews.com/sacramento/news/250-selfie-deaths-since-2011/"
+        }
+      ],
+      "note": "259 deaths in 137 incidents, found in English-language news reports from October 2011 to November 2017. The authors consider it an undercount.",
+      "lo": 259,
+      "hi": 259,
+      "period": "2011–2017",
+      "hollow": true
+    },
+    {
+      "id": "ai",
+      "name": "AI systems",
+      "type": "AI",
+      "measure": "Deaths attributed to a machine-learning system",
+      "lo": 5,
+      "hi": 108,
+      "pt": 44,
+      "period": "2016 to date",
+      "hollow": false,
+      "source": "hasaikilledanyone.com",
+      "refs": [
+        {
+          "label": "hasaikilledanyone.com (snapshot of 15 November 2026)",
+          "url": "https://hasaikilledanyone.com/"
+        },
+        {
+          "label": "Wikipedia, Deaths linked to chatbots",
+          "url": "https://en.wikipedia.org/wiki/Deaths_linked_to_chatbots"
+        },
+        {
+          "label": "tesladeaths.com",
+          "url": "https://www.tesladeaths.com/"
+        }
+      ],
+      "note": "The primary tracker lists 44 deaths since January 2016: 5 confirmed by an official finding and 39 alleged. The lower bound is the confirmed count. The upper bound, 108, combines the longest list anyone keeps for each kind of system: Wikipedia's chatbot list (39), the Autopilot and FSD deaths on tesladeaths.com (65), Uber (1), openpilot (2) and nH Predict (1). AI-assisted military targeting is not counted."
     },
     {
       "id": "robots",
       "name": "Industrial robots",
       "type": "Technology",
       "measure": "Workplace deaths, United States only",
-      "basis": "window",
-      "period": "1992–2017",
-      "years": 26,
-      "count": {
-        "lo": 41,
-        "hi": 41
-      },
       "source": "Layne 2023",
       "refs": [
         {
@@ -445,7 +594,11 @@
           "url": "https://stacks.cdc.gov/view/cdc/230667"
         }
       ],
-      "note": "41 deaths identified in US occupational fatality records. Conventional automation, listed for comparison. One country only."
+      "note": "41 deaths identified in US occupational fatality records for 1992 to 2017. Conventional automation, listed for comparison. One country only.",
+      "lo": 41,
+      "hi": 41,
+      "period": "1992–2017",
+      "hollow": true
     }
   ],
   "systems": {
