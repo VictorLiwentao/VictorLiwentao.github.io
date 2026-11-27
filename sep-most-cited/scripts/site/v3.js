@@ -115,9 +115,9 @@ const lastSeg = LSEG[LSEG.length - 1], prevSeg = LSEG[LSEG.length - 2];
 /* ---------- header ---------- */
 const earliest = LC.reduce((a, h) => hb(h) < hb(a) ? h : a, LC[0]);
 const monthYear = new Date(M.date + 'T12:00:00').toLocaleDateString('en-GB', {month: 'long', year: 'numeric'});
-$('#hkick').textContent = `Stanford Encyclopedia of Philosophy · ${monthYear}`;
-$('#lead').innerHTML = `Every one of its ${fmt(M.entries)} entries, read for the people it cites and names. ${fmt(LC.length + C.length)} philosophers recur across them, from ${esc(earliest.a)} to people still writing today.`;
-const STATS = [[M.entries, 'SEP entries read, from first to last'], [LC.length, 'philosophers born before 1900, named in 5+ entries'],
+$('#hkick').textContent = `Updated ${monthYear}`;
+$('#lead').innerHTML = `I counted the citations in all ${fmt(M.entries)} entries, updating <a href="https://schwitzsplinters.blogspot.com/2025/03/the-253-most-cited-works-in-stanford.html">Eric Schwitzgebel’s lists</a>. Here are ${fmt(LC.length + C.length)} philosophers, from Pythagoras to people working today.`;
+const STATS = [[M.entries, 'SEP entries counted'], [LC.length, 'philosophers born before 1900, named in 5+ entries'],
   [C.length, 'philosophers born since 1900, cited in 30+ entries'], [D.W.length, 'works since 1900, cited in 16+ entries']];
 $('#stats').innerHTML = STATS.map(([v, lab]) => `<div><dt><span class="cu" data-to="${v}" data-from="0">${fmt(v)}</span></dt><dd>${lab}</dd></div>`).join('');
 const countUp = (el, dur = 1500) => { const to = +el.dataset.to, from = +el.dataset.from, isY = el.dataset.y === '1', f = v => isY ? String(v) : fmt(v);
@@ -752,7 +752,7 @@ $('#hreplay').addEventListener('click', () => { hClear(); hIntro = true; hsv.cla
 hfig.addEventListener('pointerenter', () => { hs.user = true; hClear(); });
 hfig.addEventListener('pointerleave', () => { hs.user = false; hTip.style.opacity = 0; });
 if ('IntersectionObserver' in window) new IntersectionObserver(es => { hs.vis = es[0].isIntersecting; if (!hs.vis) hClear(); }, {threshold: .3}).observe(hfig);
-$('#hcap').textContent = `Each dot is a philosopher, placed by year of birth, so the height of a pile shows how many were born around then. Dot size shows how many entries name them (before 1900) or cite them (after), and the biggest dots sit on top of their pile. Gold dots are women. Time is stretched where philosophers are many; ${C.length - nShown} with no recorded birth year are not shown.`;
+$('#hcap').textContent = `Each dot is a philosopher, placed by birth year. Bigger dots are cited (before 1900, named) in more entries. Taller piles mean more philosophers born then. Gold dots are women.`;
 
 if ('IntersectionObserver' in window && !RM) { const fio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { fio.unobserve(e.target); e.target.querySelectorAll('.cu').forEach(el => countUp(el, 1300)); } }), {threshold: .6});
   document.querySelectorAll('.facts').forEach(f => fio.observe(f)); }
