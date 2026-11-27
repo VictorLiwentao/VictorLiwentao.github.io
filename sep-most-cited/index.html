@@ -651,7 +651,7 @@ const lastSeg = LSEG[LSEG.length - 1], prevSeg = LSEG[LSEG.length - 2];
 const earliest = LC.reduce((a, h) => hb(h) < hb(a) ? h : a, LC[0]);
 const monthYear = new Date(M.date + 'T12:00:00').toLocaleDateString('en-GB', {month: 'long', year: 'numeric'});
 $('#hkick').textContent = `Updated ${monthYear}`;
-$('#lead').innerHTML = `I counted the citations in all ${fmt(M.entries)} entries, updating <a href="https://schwitzsplinters.blogspot.com/2025/03/the-253-most-cited-works-in-stanford.html">Eric Schwitzgebel’s lists</a>. Here are ${fmt(LC.length + C.length)} philosophers, from Pythagoras to people working today.`;
+$('#lead').innerHTML = `I counted the citations in all ${fmt(M.entries)} entries, updating <a href="https://schwitzsplinters.blogspot.com/2025/03/the-253-most-cited-works-in-stanford.html">Eric Schwitzgebel’s lists</a>.`;
 const STATS = [[M.entries, 'SEP entries counted'], [LC.length, 'philosophers born before 1900, named in 5+ entries'],
   [C.length, 'philosophers born since 1900, cited in 30+ entries'], [D.W.length, 'works since 1900, cited in 16+ entries']];
 $('#stats').innerHTML = STATS.map(([v, lab]) => `<div><dt><span class="cu" data-to="${v}" data-from="0">${fmt(v)}</span></dt><dd>${lab}</dd></div>`).join('');
