@@ -251,13 +251,13 @@ const renderA = first => {
   const q = fold($('#aq').value.trim()), f = $('#af').value, wo = $('#aw').checked, pre = $('#apre').checked, nw = $('#anew').checked;
   const base = pre ? [...P].sort((a, b) => b.n - a.n || a.a.localeCompare(b.a)) : C;
   const list = base.filter(p => (!q || fold(p.a + ' ' + p.w.map(w => w.t).join(' ')).includes(q)) && (f === '' || p.mf == f) && (!wo || p.g === 'f') && (!nw || (p.o == null && !p.p)));
-  const filtered = q || f !== '' || wo || nw, shown = filtered || as.all ? list : list.slice(0, 50), mx = base[0].n;
+  const filtered = q || f !== '' || wo || nw, shown = filtered || as.all ? list : list.slice(0, as.lim || 10), mx = base[0].n;
   $('#abody').innerHTML = shown.map((p, k) => `<tr class="row${first === true ? '' : ' in'}" data-id="${p.id}" tabindex="0" style="--k:${k}"><td class="r">${pre ? p.ra : p.r}</td><td><div class="t"><a href="#p-${p.id}">${esc(p.a)}</a>${p.p ? '<span class="old">born before 1900</span>' : ''}</div><div class="by">${[life(p), p.w[0] ? esc(p.w[0].t) : ''].filter(Boolean).join(' · ')}</div><div class="mob"><span class="num">${p.n}</span><span class="barbox"><span style="display:block;height:100%;width:${p.n / mx * 100}%">${fp(p)}</span></span></div></td><td class="nb"><div class="nbw"><span class="num">${p.n}</span><span class="barbox"><span style="display:block;height:100%;width:${p.n / mx * 100}%">${fp(p)}</span></span></div></td><td class="d" title="${p.p ? 'Not ranked in 2024' : dTitle(p.o, p.or)}">${p.p ? '–' : delta(p.n, p.o)}</td></tr>`).join('') || '<tr><td colspan="4">No philosophers match.</td></tr>';
   $('#acount').textContent = `Showing ${shown.length} of ${filtered ? list.length + ' matching' : base.length}`;
-  $('#amore').hidden = filtered || as.all;
+  $('#amore').hidden = filtered || as.all; $('#amore').textContent = (as.lim || 10) < 50 ? 'Show top 50' : `Show all ${list.length}`;
 };
 ['#aq', '#af', '#aw', '#apre', '#anew'].forEach(s => $(s).addEventListener('input', () => renderA()));
-$('#amore').addEventListener('click', () => { as.all = true; renderA(); });
+$('#amore').addEventListener('click', () => { if ((as.lim || 10) < 50) as.lim = 50; else as.all = true; renderA(); });
 const rowGo = (e, attr, pre) => { if (e.target.closest('a')) return; const tr = e.target.closest('tr.row'); if (tr) location.hash = pre + tr.dataset[attr]; };
 $('#abody').addEventListener('click', e => rowGo(e, 'id', 'p-'));
 $('#abody').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('tr.row')) rowGo(e, 'id', 'p-'); });
@@ -415,13 +415,13 @@ const bs = {all: false};
 const renderB = first => {
   const q = fold($('#bq').value.trim()), t = $('#bt').value, wo = $('#bw').checked;
   const list = LC.filter(h => (!q || fold(h.a + ' ' + h.wd).includes(q)) && (t === '' || h.tr == t) && (!wo || h.g === 'f'));
-  const filtered = q || t !== '' || wo, shown = filtered || bs.all ? list : list.slice(0, 50), mx = LC[0].m;
+  const filtered = q || t !== '' || wo, shown = filtered || bs.all ? list : list.slice(0, bs.lim || 10), mx = LC[0].m;
   $('#bbody').innerHTML = shown.map((h, k) => `<tr class="row${first === true ? '' : ' in'}" data-h="${h.id}" tabindex="0" style="--k:${k}"><td class="r">${h.r}</td><td><div class="t"><a href="#h-${h.id}">${esc(h.a)}</a>${h.tr ? `<span class="tr-tag"><i class="sw" style="background:${TC[h.tr]}"></i>${TRAD[h.tr]}</span>` : ''}</div><div class="by">${[hlife(h), esc(h.wd)].filter(Boolean).join(' · ')}</div><div class="mob"><span class="num">${h.m}</span><span class="bar"><i style="width:${h.m / mx * 100}%"></i></span></div></td><td class="nb"><div class="nbw"><span class="num">${h.m}</span><span class="bar hide-s"><i style="width:${h.m / mx * 100}%"></i></span></div></td><td class="d">${h.l}</td></tr>`).join('') || '<tr><td colspan="4">No philosophers match.</td></tr>';
   $('#bcount').textContent = `Showing ${shown.length} of ${filtered ? list.length + ' matching' : LC.length}`;
-  $('#bmore').hidden = filtered || bs.all;
+  $('#bmore').hidden = filtered || bs.all; $('#bmore').textContent = (bs.lim || 10) < 50 ? 'Show top 50' : `Show all ${list.length}`;
 };
 ['#bq', '#bt', '#bw'].forEach(s => $(s).addEventListener('input', () => renderB()));
-$('#bmore').addEventListener('click', () => { bs.all = true; renderB(); });
+$('#bmore').addEventListener('click', () => { if ((bs.lim || 10) < 50) bs.lim = 50; else bs.all = true; renderB(); });
 $('#bbody').addEventListener('click', e => rowGo(e, 'h', 'h-'));
 $('#bbody').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('tr.row')) rowGo(e, 'h', 'h-'); });
 
@@ -605,15 +605,15 @@ const wauthor = w => w.pi != null ? `<a href="#p-${P[w.pi].id}">${esc(w.a)}</a>`
 const renderW = first => {
   const q = fold($('#wq').value.trim()), dec = $('#wdec').value, nw = $('#wnew').checked;
   const list = W.filter(w => (!q || fold(w.t + ' ' + w.a).includes(q)) && (!dec || Math.floor(w.yr / 10) * 10 == dec) && (!nw || w.o == null));
-  const filtered = q || dec || nw, shown = filtered || ws.all ? list : list.slice(0, 50), mx = W[0].n;
+  const filtered = q || dec || nw, shown = filtered || ws.all ? list : list.slice(0, ws.lim || 10), mx = W[0].n;
   $('#wbody').innerHTML = shown.map((w, k) => { const op = ws.open.has(w.i);
     return `<tr class="row${first === true ? '' : ' in'}" id="w${w.i}" data-i="${w.i}" tabindex="0" aria-expanded="${op}" style="--k:${k}"><td class="r">${w.r}</td><td class="nb"><div class="nbw"><span class="num">${w.n}</span><span class="bar hide-s"><i style="width:${w.n / mx * 100}%"></i></span></div></td><td><div class="t">${esc(w.t)}</div><div class="by">${wauthor(w)}, ${w.y}</div><div class="mob"><span class="num">${w.n}</span><span class="bar"><i style="width:${w.n / mx * 100}%"></i></span></div></td><td class="d" title="${dTitle(w.o, w.or)}">${delta(w.n, w.o)}</td></tr>`
       + (op ? `<tr class="det"><td colspan="4">Cited in ${w.n} entries: ${elinks(w.e)}</td></tr>` : ''); }).join('') || '<tr><td colspan="4">No works match.</td></tr>';
   $('#wcount').textContent = `Showing ${shown.length} of ${filtered ? list.length + ' matching' : W.length}`;
-  $('#wmore').hidden = filtered || ws.all;
+  $('#wmore').hidden = filtered || ws.all; $('#wmore').textContent = (ws.lim || 10) < 50 ? 'Show top 50' : `Show all ${list.length}`;
 };
 ['#wq', '#wdec', '#wnew'].forEach(s => $(s).addEventListener('input', () => renderW()));
-$('#wmore').addEventListener('click', () => { ws.all = true; renderW(); });
+$('#wmore').addEventListener('click', () => { if ((ws.lim || 10) < 50) ws.lim = 50; else ws.all = true; renderW(); });
 const wgo = e => { if (e.target.closest('a')) return; const tr = e.target.closest('tr.row'); if (!tr) return; const v = +tr.dataset.i;
   ws.open.has(v) ? ws.open.delete(v) : ws.open.add(v); renderW(); const again = document.getElementById('w' + v); if (again) again.focus({preventScroll: true}); };
 $('#wbody').addEventListener('click', wgo);

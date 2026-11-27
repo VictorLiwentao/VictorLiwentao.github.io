@@ -213,6 +213,21 @@ ul.flat b{font-variant-numeric:tabular-nums}
 #workfig{height:clamp(330px,40vw,460px)}
 .method{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:8px 48px}
 .method p{margin:0 0 14px}
+details.how{margin-top:8px}
+details.how summary{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:14px;font-weight:600;color:var(--mute);list-style:none;min-height:32px}
+details.how summary::-webkit-details-marker,details.fold summary::-webkit-details-marker{display:none}
+details.how summary::before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .2s;margin-right:2px}
+details.how[open] summary::before{transform:rotate(45deg)}
+details.how summary:hover{color:var(--ink)}
+details.how .note{margin-top:4px}
+details.fold{border-top:1px solid var(--rule)}
+details.fold summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none;padding:12px 0;min-height:44px}
+details.fold summary h3{margin:0}
+details.fold summary::after{content:"+";font:400 24px/1 "Source Sans 3",sans-serif;color:var(--mute);transition:transform .2s}
+details.fold[open] summary::after{transform:rotate(45deg)}
+details.fold summary:hover h3{color:var(--acc)}
+details.mth p{margin:0 0 14px}
+.method{align-items:start}
 .method h3{margin:10px 0 8px}
 footer{background:var(--card);color:#f6dcdc;font-size:14px}
 footer a{color:#fff}
@@ -364,7 +379,7 @@ details.ent a{color:var(--ink)}
       <div class="speed-slot"></div>
     </div>
     <div class="fig" id="mapfig"><svg id="msv" role="img" aria-label="Map of philosophers placed by shared citations"></svg><div class="tip" id="mtip"></div><div class="mcap" id="mcap" aria-hidden="true"></div></div>
-    <p class="note">Positions come from comparing which entries cite each philosopher (a UMAP projection of their citation profiles), so nearness means “cited together”, and the axes have no meaning. Lines join a philosopher to the six people most often cited in the same entries. Region names mark where philosophers whose main field is that one cluster.</p>
+    <details class="how"><summary>How to read this</summary><p class="note">Positions come from comparing which entries cite each philosopher (a UMAP projection of their citation profiles), so nearness means “cited together”, and the axes have no meaning. Lines join a philosopher to the six people most often cited in the same entries. Region names mark where philosophers whose main field is that one cluster.</p></details>
   </div>
 </section>
 
@@ -385,7 +400,7 @@ details.ent a{color:var(--ink)}
         <div class="speed-slot"></div>
       </div>
     </div>
-    <p class="note" id="rnote"></p>
+    <details class="how"><summary>How to read this</summary><p class="note" id="rnote"></p></details>
     <p class="sr" id="rsr" aria-live="polite"></p>
   </div>
 </section>
@@ -421,7 +436,7 @@ details.ent a{color:var(--ink)}
       <div class="legend" id="blegend"></div>
     </div>
     <div class="fig" id="tlfig"><svg id="tsv" role="img" aria-label="Philosophers born before 1900, by birth year and number of SEP entries that name them"></svg><div class="tip" id="ttip"></div></div>
-    <p class="note">Each dot is a philosopher: birth year across, entries that name them up (log scale). The time axis is stretched where philosophers are dense, so each era’s width reflects how many of them it holds rather than how many years it spans. Click a dot for a profile.</p>
+    <details class="how"><summary>How to read this</summary><p class="note">Each dot is a philosopher: birth year across, entries that name them up (log scale). The time axis is stretched where philosophers are dense, so each era’s width reflects how many of them it holds rather than how many years it spans. Click a dot for a profile.</p></details>
     <div class="facts" id="bfacts"></div>
     <h3 style="margin-top:40px" id="bth">The long canon</h3>
     <div class="controls" style="margin-top:12px">
@@ -491,9 +506,9 @@ details.ent a{color:var(--ink)}
       <div><h3>Largest gains: philosophers</h3><div id="ga"></div></div>
       <div><h3>Largest gains: works</h3><div id="gw"></div></div>
     </div>
-    <div style="margin-top:40px"><h3 id="nah">New to the philosophers list</h3><ul class="flat" id="na"></ul></div>
-    <div style="margin-top:36px"><h3 id="nwh">New to the works list</h3><ul class="flat" id="nw"></ul></div>
-    <div style="margin-top:36px"><h3 id="dwh">Works that dropped below 16 entries</h3><ul class="flat" id="dw"></ul></div>
+    <details class="fold" style="margin-top:18px"><summary><h3 id="nah">New to the philosophers list</h3></summary><ul class="flat" id="na"></ul></details>
+    <details class="fold" style="margin-top:18px"><summary><h3 id="nwh">New to the works list</h3></summary><ul class="flat" id="nw"></ul></details>
+    <details class="fold" style="margin-top:18px"><summary><h3 id="dwh">Works that dropped below 16 entries</h3></summary><ul class="flat" id="dw"></ul></details>
   </div>
 </section>
 
@@ -502,26 +517,26 @@ details.ent a{color:var(--ink)}
     <div class="shead"><h2>How the counts were made</h2><p>The rules follow Eric Schwitzgebel and Jordan Jackson’s published method as closely as possible, so the two snapshots can be compared. The race and the long canon are additions of this edition.</p></div>
     <div class="method">
       <div>
-        <h3>Source</h3>
-        <p id="msrc"></p>
-        <h3>Works</h3>
-        <p>Citations match when the first author matches and the titles begin with the same words, ignoring punctuation, capitals and a leading “a”, “an” or “the”. Editions, reprints, near-identical spellings and multi-volume works are merged; translations are not. Editor citations are not counted. Only works first published in 1900 or later are ranked, so Sidgwick’s <i>The Methods of Ethics</i> (1874) is left out; Schwitzgebel’s list included it under its 1907 edition, and it would tie for 10th here.</p>
-        <h3>Philosophers</h3>
-        <p>Name variants are merged. People who share a surname and initial are separated by first name, middle initial and, where needed, the titles they are cited for (Paul and Patricia Churchland, Charles and C. C. W. Taylor, J. S. and J. L. Bell). Three name keys that mix several people too thoroughly to separate (J. Allen, M. Martin and S. Smith) are left out. The main list covers authors born in 1900 or later.</p>
-        <h3>The race</h3>
-        <p id="mrace"></p>
-      </div>
+        <details class="fold mth"><summary><h3>Source</h3></summary><p id="msrc"></p>
+        </details>
+<details class="fold mth"><summary><h3>Works</h3></summary><p>Citations match when the first author matches and the titles begin with the same words, ignoring punctuation, capitals and a leading “a”, “an” or “the”. Editions, reprints, near-identical spellings and multi-volume works are merged; translations are not. Editor citations are not counted. Only works first published in 1900 or later are ranked, so Sidgwick’s <i>The Methods of Ethics</i> (1874) is left out; Schwitzgebel’s list included it under its 1907 edition, and it would tie for 10th here.</p>
+        </details>
+<details class="fold mth"><summary><h3>Philosophers</h3></summary><p>Name variants are merged. People who share a surname and initial are separated by first name, middle initial and, where needed, the titles they are cited for (Paul and Patricia Churchland, Charles and C. C. W. Taylor, J. S. and J. L. Bell). Three name keys that mix several people too thoroughly to separate (J. Allen, M. Martin and S. Smith) are left out. The main list covers authors born in 1900 or later.</p>
+        </details>
+<details class="fold mth"><summary><h3>The race</h3></summary><p id="mrace"></p>
+      </details>
+</div>
       <div>
-        <h3>Before 1900</h3>
-        <p id="mlong"></p>
-        <h3>Fields and the map</h3>
-        <p>Entries were clustered by the authors they cite (k-means on their citation profiles), and the clusters were named by hand and grouped into eight fields; a few entries land in a neighbouring field. A philosopher’s colour is the field with most of their citing entries. The map is a UMAP projection of each philosopher’s citing entries, weighted so that entries citing many listed people count for less.</p>
-        <h3>Lives and gender</h3>
-        <p id="mlife"></p>
-        <h3>Accuracy</h3>
-        <p>Spot checks against a raw-text search of every bibliography put most citation counts within one to three entries. Small changes since 2024 can come from differences between two independent scrapers as well as real revisions. Corrections are welcome.</p>
+        <details class="fold mth"><summary><h3>Before 1900</h3></summary><p id="mlong"></p>
+        </details>
+<details class="fold mth"><summary><h3>Fields and the map</h3></summary><p>Entries were clustered by the authors they cite (k-means on their citation profiles), and the clusters were named by hand and grouped into eight fields; a few entries land in a neighbouring field. A philosopher’s colour is the field with most of their citing entries. The map is a UMAP projection of each philosopher’s citing entries, weighted so that entries citing many listed people count for less.</p>
+        </details>
+<details class="fold mth"><summary><h3>Lives and gender</h3></summary><p id="mlife"></p>
+        </details>
+<details class="fold mth"><summary><h3>Accuracy</h3></summary><p>Spot checks against a raw-text search of every bibliography put most citation counts within one to three entries. Small changes since 2024 can come from differences between two independent scrapers as well as real revisions. Corrections are welcome.</p>
         <p id="mdata"></p>
-      </div>
+      </details>
+</div>
     </div>
   </div>
 </section>
