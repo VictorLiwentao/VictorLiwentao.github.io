@@ -812,8 +812,8 @@ const rframe = dt => {
   rs.xmax = snap ? top : rs.xmax + (top - rs.xmax) * Math.min(1, dt * 5); rs.top = top;
   rbars.style.height = (N * RH) + 'px';
   order.forEach((k, rank) => { const r = RR[k], e = relem[k], vis = rank < N && vals[k] > 0, tgt = vis ? rank : N;
-    r.pos = snap ? tgt : r.pos + (tgt - r.pos) * Math.min(1, dt * 8);
-    r.op = snap ? +vis : r.op + (+vis - r.op) * Math.min(1, dt * 7);
+    r.pos = snap ? tgt : r.pos + (tgt - r.pos) * Math.min(1, dt * 14);
+    r.op = snap ? +vis : r.op + (+vis - r.op) * Math.min(1, dt * 10);
     e.el.style.transform = `translateY(${(r.pos * RH).toFixed(1)}px)`; e.el.style.zIndex = String(r.pos > tgt + .05 ? 3 : 1);
     e.el.style.opacity = r.op.toFixed(3); e.el.style.visibility = r.op < .02 ? 'hidden' : 'visible';
     e.f.style.width = (Math.min(1, vals[k] / rs.xmax) * 86).toFixed(2) + '%';
