@@ -292,7 +292,7 @@ const rframe = dt => {
   if (rs.play && rs.prevTop) { const up = topN.findIndex((k, i) => { const was = rs.prevTop.indexOf(k); return was === -1 || was > i; });
     if (up >= 0) tone(13 - up, {vel: .35, dur: .45, type: 'triangle', ch: 'swap', gap: 110, at: LAG}); }
   rs.prevTop = topN;
-  rlead.innerHTML = `Leader in ${y}: <b>${esc(ld.p.a)}</b>${ld.y0 < y ? ` <span>(since ${ld.y0})</span>` : ''}${rs.play && ld !== LSEG[0] && y - ld.y0 <= 3 ? '<em>New leader</em>' : ''}`;
+  rlead.innerHTML = `Most cited: <b>${esc(ld.p.a)}</b>${ld.y0 < y ? ` <span>(since ${ld.y0})</span>` : ''}${rs.play && ld !== LSEG[0] && y - ld.y0 <= 3 ? '<em>New leader</em>' : ''}`;
   let kk = null; for (const v of KL) if (v.y <= y) kk = v;
   if (kk !== rs.tick) { rs.tick = kk;
     rtick.innerHTML = kk ? `Most-cited work from ${kk.y}: <i>${esc(kk.t)}</i>, ${esc(kk.a)}, now cited in ${kk.n} entries` : '';
@@ -331,8 +331,8 @@ rscrub.addEventListener('keydown', e => { const k = {ArrowLeft: -1, ArrowDown: -
 addEventListener('resize', () => { if (!rs.play) rframe(null); });
 rframe(null); rbtn();
 const russellYears = prevSeg.y1 - prevSeg.y0 + 1;
-$('#rtitle').textContent = `${prevSeg.p.a} led for ${russellYears} years, until ${lastSeg.p.a} overtook him in ${lastSeg.y0}`;
-$('#rsub').textContent = `Each bar counts the entries in today’s SEP that cite work a philosopher had published by the year shown. Press play to watch the present-day canon assemble, one publication year at a time.`;
+$('#rtitle').textContent = `Replaying today’s citations by publication year: ${prevSeg.p.a} leads for ${russellYears} years, until ${lastSeg.p.a} overtakes him in ${lastSeg.y0}`;
+$('#rsub').textContent = `Each bar counts the entries in today’s SEP that cite work a philosopher had published by the year shown. The SEP itself only began in 1995: this is not its history, but today’s citations laid out by when the cited work appeared.`;
 $('#rnote').textContent = `Philosophers born since 1850; works first published from 1900 on. The strip under the bars shows who led in each year (${LSEG.map(s => `${s.p.sur} ${s.y0}${s.y1 > s.y0 ? '–' + (s.y1 >= RY0 + NY ? '' : s.y1) : ''}`).join(', ')}). Drag it, or use the arrow keys, to move through time.`;
 autoPlay($('#rbox'), rs, rplay, () => { rs.play = false; rbtn(); }, .45);
 
