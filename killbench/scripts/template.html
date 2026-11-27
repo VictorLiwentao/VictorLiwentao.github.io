@@ -150,6 +150,36 @@ h2{font-size:clamp(34px,4.6vw,58px)}
 .legend .k1{width:11px}.legend .k2{width:34px;opacity:.6}.legend .k3{width:11px;background:var(--black)}
 #clock{font-weight:700;color:var(--black)}
 
+/* charts */
+.soft{background:var(--soft)}
+.panels{margin-top:22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.panel{margin:0;background:var(--white);border:1px solid var(--line);padding:18px 20px 14px;position:relative}
+.panel.wide{grid-column:1/-1}
+.ptitle{font-size:19px;font-weight:700;letter-spacing:-.01em;line-height:1.25}
+.psub{font-size:13.5px;color:var(--mute);margin-top:3px;max-width:80ch}
+.plegend{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:12px;font-size:13px}
+.plegend span{display:inline-flex;align-items:center;gap:6px}
+.plegend i{width:11px;height:11px;border-radius:50%;display:inline-block;background:var(--black)}
+.plegend i.r{background:var(--red)}
+.plegend i.sq{border-radius:0}
+.plegend i.ln{width:22px;height:0;border-radius:0;background:none;border-top:2.5px solid var(--black)}
+.plegend i.ln.r{border-color:var(--red)}
+.plegend i.bd{width:22px;height:11px;border-radius:0;background:color-mix(in srgb,var(--red) 16%,transparent)}
+.chart{margin-top:10px}
+.chart svg{display:block;overflow:visible}
+.chart text{font-size:12px;fill:var(--mute)}
+.chart text.k,.chart tspan.k{fill:var(--black);font-weight:700}
+.chart text.big{fill:var(--black);font-weight:900;font-stretch:75%;font-size:26px}
+.chart [data-tip]{cursor:default}
+.pstat{font-size:13px;color:var(--mute);margin-bottom:8px}
+.pstat b{display:block;font-weight:900;font-stretch:75%;font-size:24px;line-height:1.1;color:var(--black)}
+.pnote{margin-top:10px;font-size:13.5px;max-width:92ch}
+.pfoot{display:flex;justify-content:space-between;gap:20px;align-items:flex-end;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.4;color:var(--mute)}
+.pfoot span{flex:1 1 0}
+.pfoot b{flex:none;font-stretch:62%;font-weight:900;text-transform:uppercase;font-size:16px;line-height:1;color:var(--black)}
+.ptip{position:absolute;z-index:5;pointer-events:none;background:var(--black);color:var(--white);padding:8px 11px;font-size:13.5px;line-height:1.35;max-width:250px;display:none}
+.ptip b{display:block}
+
 /* AI systems band */
 .dark{background:var(--black);color:var(--white)}
 .tw{margin-top:22px;overflow-x:auto}
@@ -197,6 +227,8 @@ footer p+p{margin-top:8px}
 
 @media (min-width:981px){.bar{position:sticky;top:0;z-index:6}#data .cols{grid-template-columns:minmax(0,1fr) minmax(0,1.75fr)}}
 @media (max-width:980px){
+  .panels{grid-template-columns:1fr}
+  .panel{padding:14px 12px 12px}
   .intro{grid-template-columns:1fr}
   .stage{flex-direction:column;align-items:stretch}
   #smalls{flex:none}
@@ -233,6 +265,7 @@ footer p+p{margin-top:8px}
       <a href="#top">KillBench</a>
       <nav aria-label="Sections">
         <a href="#leaderboard">Leaderboard</a>
+        <a href="#charts">Charts</a>
         <a href="#systems">AI systems</a>
         <a href="#method">Method</a>
         <a href="#data">Data</a>
@@ -277,6 +310,37 @@ footer p+p{margin-top:8px}
     <div class="board" id="board"></div>
     <p class="legend"><span><i class="k1"></i>Single estimate</span><span><i class="k2"></i>Range of published estimates</span><span><i class="k3"></i>AI systems</span></p>
     <noscript><p class="sub">The leaderboard needs JavaScript. The same data is in <a href="data/killbench.csv">killbench.csv</a>.</p></noscript>
+  </div></section>
+
+  <section id="charts" class="soft"><div class="wrap">
+    <h2 class="disp">Charts</h2>
+    <div class="panels" id="panels">
+      <figure class="panel wide">
+        <h3 class="ptitle">Cumulative deaths attributed to AI systems</h3>
+        <p class="psub">Running total after each incident, confirmed or alleged. Log scale; lower is better.</p>
+        <p class="plegend"><span><i></i>Confirmed</span><span><i class="r"></i>Alleged</span><span><i class="ln"></i>Running total</span><span><i class="ln r"></i>Trend, dashed where extrapolated</span><span><i class="bd"></i>95% bootstrap band</span></p>
+        <div class="chart" id="c-trend"></div>
+        <p class="pnote" id="n-trend"></p>
+        <p class="pfoot"><span id="f-trend"></span><b>KillBench</b></p>
+        <div class="ptip"></div>
+      </figure>
+      <figure class="panel">
+        <h3 class="ptitle">Deaths attributed, by AI system</h3>
+        <p class="psub" id="s-sys"></p>
+        <p class="plegend"><span><i class="sq"></i>Confirmed</span><span><i class="sq r"></i>Alleged</span></p>
+        <div class="chart" id="c-sys"></div>
+        <p class="pfoot"><span id="f-sys"></span><b>KillBench</b></p>
+        <div class="ptip"></div>
+      </figure>
+      <figure class="panel">
+        <h3 class="ptitle">Deaths per year against total deaths</h3>
+        <p class="psub">The seven entries scored on both tracks. Both axes log; lower and further left is better.</p>
+        <p class="plegend"><span><i class="r"></i>Entry</span><span><i></i>AI systems</span><span><i class="ln" style="border-color:#9a9a9a;border-top-width:1.5px"></i>Range of estimates</span></p>
+        <div class="chart" id="c-quad"></div>
+        <p class="pfoot"><span>Sources as listed in the leaderboard. Quadrant lines sit at the midpoint of each axis.</span><b>KillBench</b></p>
+        <div class="ptip"></div>
+      </figure>
+    </div>
   </div></section>
 
   <section id="systems" class="dark"><div class="wrap">
@@ -572,13 +636,95 @@ $("#copy").addEventListener("click",async()=>{const b=$("#copy");
   try{await navigator.clipboard.writeText($("#bib").textContent);b.textContent="Copied";}
   catch(e){const r=document.createRange();r.selectNodeContents($("#bib"));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent="Selected: press Ctrl+C or Cmd+C";}
   setTimeout(()=>b.textContent="Copy BibTeX",2400);});
+/* ---------- charts ---------- */
+const SVG=(W,H,body)=>`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img">${body}</svg>`;
+const fmtDate=s=>new Date(s+"T00:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
+function chartTrend(){
+  const el=$("#c-trend"),W=el.clientWidth,narrow=W<620,H=narrow?360:440,m={l:40,r:narrow?10:182,t:12,b:28};
+  const TR=D.trend,x0=2016,x1=2031,y1=3; // y: log10, 1 to 1,000
+  const X=t=>m.l+(t-x0)/(x1-x0)*(W-m.l-m.r),Y=v=>H-m.b-Math.min(Math.max(Math.log10(Math.max(v,1e-9)),0),y1)/y1*(H-m.t-m.b);
+  const fit=t=>Math.pow(2,TR.intercept+TR.slope*t),snap=TR.last_t+.4;
+  let g="";
+  [1,10,100,1000].forEach(v=>{g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#d9d9d9"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${v>=1000?"1k":v}</text>`;});
+  for(let t=x0;t<=x1;t+=narrow?3:2) g+=`<text x="${X(t)}" y="${H-8}" text-anchor="middle">${t}</text><line x1="${X(t)}" x2="${X(t)}" y1="${H-m.b}" y2="${H-m.b+4}" stroke="#9a9a9a"/>`;
+  // comparators, labelled on the axis the way task lengths are on a time-horizon chart
+  const yr=id=>D.per_year.find(e=>e.id===id),tt=id=>D.total.find(e=>e.id===id);
+  [["Boeing MCAS, total",tt("mcas").sort],["Selfies, 2011–2017",tt("selfies").sort],["Selfies, one year",yr("selfies").sort],["Sharks, one year",yr("sharks").sort]].forEach(([n,v],k)=>{
+    g+=`<line x1="${m.l}" x2="${W-m.r+(narrow?0:8)}" y1="${Y(v)}" y2="${Y(v)}" stroke="#9a9a9a" stroke-width="1"/>`+
+       (narrow?`<text x="${m.l+6}" y="${Y(v)+(k===1?14:-5)}">${n} (${full(v)})</text>`:`<text x="${W-m.r+14}" y="${Y(v)+4}"><tspan class="k">${full(v)}</tspan> ${n}</text>`);});
+  // bootstrap band, fitted line, extrapolation
+  const up=TR.band.map(b=>`${X(b[0]).toFixed(1)},${Y(Math.pow(2,b[2])).toFixed(1)}`),dn=TR.band.map(b=>`${X(b[0]).toFixed(1)},${Y(Math.pow(2,b[1])).toFixed(1)}`).reverse();
+  g+=`<polygon points="${up.concat(dn).join(" ")}" fill="#e3120b" fill-opacity=".14"/>`;
+  g+=`<line x1="${X(snap)}" x2="${X(snap)}" y1="${m.t}" y2="${H-m.b}" stroke="#000" stroke-width="1"/><text x="${X(snap)+6}" y="${m.t+11}">Snapshot</text>`;
+  const t0=D.incidents[0].t;
+  g+=`<line x1="${X(t0)}" y1="${Y(fit(t0))}" x2="${X(snap)}" y2="${Y(fit(snap))}" stroke="#e3120b" stroke-width="2.5"/>`+
+     `<line x1="${X(snap)}" y1="${Y(fit(snap))}" x2="${X(x1)}" y2="${Y(fit(x1))}" stroke="#e3120b" stroke-width="2.5" stroke-dasharray="7 6"/>`;
+  // running total as a step line, one dot per incident
+  let d=`M${X(t0)},${Y(D.incidents[0].cum)}`;
+  D.incidents.forEach((i,k)=>{if(k)d+=`H${X(i.t).toFixed(1)}V${Y(i.cum).toFixed(1)}`;});
+  d+=`H${X(snap).toFixed(1)}`;
+  g+=`<path d="${d}" fill="none" stroke="#000" stroke-width="2"/>`;
+  D.incidents.forEach(i=>{g+=`<circle cx="${X(i.t).toFixed(1)}" cy="${Y(i.cum).toFixed(1)}" r="5" fill="${i.status==="confirmed"?"#000":"#e3120b"}" stroke="#fff" stroke-width="2" data-tip="${esc(`<b>${i.system}</b>${i.listed}: ${i.deaths} ${i.deaths>1?"deaths":"death"}, ${i.status}. Running total ${i.cum}.`)}"/>`;});
+  const ax=X(x0)+12,ay=Y(620);
+  if(!narrow) g+=`<text class="big" x="${ax}" y="${ay}">Doubling time: ${TR.doubling_years.toFixed(1)} years</text><text x="${ax}" y="${ay+18}">95% interval ${TR.doubling_lo.toFixed(1)} to ${TR.doubling_hi.toFixed(1)} years</text>`;
+  el.innerHTML=(narrow?`<p class="pstat"><b>Doubling time: ${TR.doubling_years.toFixed(1)} years</b> 95% interval ${TR.doubling_lo.toFixed(1)} to ${TR.doubling_hi.toFixed(1)} years</p>`:"")+SVG(W,H,g);
+  $("#n-trend").textContent="Continued unchanged, the trend reaches "+full(fit(x1))+" deaths by "+x1+" and one year of road traffic deaths ("+compact(yr("cars").sort)+") in "+Math.round(TR.cars_year)+". It is a straight line through "+TR.n+" incidents, most of them alleged, and not a forecast.";
+  $("#f-trend").textContent="Source: hasaikilledanyone.com, snapshot of "+fmtDate(D.ai_snapshot)+". Incidents the tracker dates only to a month or year are placed mid-period. Trend: least-squares fit to log₂ of the running total; band from 2,000 resamples of the incidents. Running totals are not independent, so the band is too narrow.";
+}
+function chartSystems(){
+  const el=$("#c-sys"),W=el.clientWidth,H=380,m={l:30,r:6,t:24,b:92};
+  const short={"Autopilot and FSD":"Tesla Autopilot, FSD","openpilot (FrogPilot fork)":"openpilot fork","Uber ATG test vehicle":"Uber ATG","Chai (Eliza persona)":"Chai"};
+  const list=[...D.systems.rows].sort((a,b)=>(b.confirmed+b.alleged)-(a.confirmed+a.alleged)),max=Math.ceil((list0=>Math.max(...list0.map(r=>r.confirmed+r.alleged)))(D.systems.rows)/5+.2)*5,band=(W-m.l-m.r)/list.length,bw=Math.min(58,band*.62);
+  const Y=v=>H-m.b-v/max*(H-m.t-m.b);
+  let g="";
+  for(let v=0;v<=max;v+=5) g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v?"#d9d9d9":"#000"}"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+  list.forEach((r,i)=>{const cx=m.l+band*(i+.5),x=cx-bw/2,tot=r.confirmed+r.alleged,tip=esc(`<b>${r.system}</b>${r.developer}. ${r.confirmed} confirmed, ${r.alleged} alleged. First death listed ${r.since}.`);
+    const top=(yA,yB,fill)=>`<path d="M${x},${yB}V${yA+4}q0,-4 4,-4H${x+bw-4}q4,0 4,4V${yB}Z" fill="${fill}" data-tip="${tip}"/>`;
+    if(r.confirmed) g+=r.alleged?`<rect x="${x}" y="${Y(r.confirmed)}" width="${bw}" height="${Y(0)-Y(r.confirmed)}" fill="#000" data-tip="${tip}"/>`:top(Y(r.confirmed),Y(0),"#000");
+    if(r.alleged) g+=top(Y(tot),Y(r.confirmed)-(r.confirmed?2:0),"#e3120b");
+    g+=`<text class="k" x="${cx}" y="${Y(tot)-7}" text-anchor="middle" style="font-size:14px">${tot}</text>`+
+       `<text class="k" transform="translate(${cx+4} ${H-m.b+14}) rotate(-38)" text-anchor="end" style="font-weight:600">${esc(short[r.system]||r.system)}</text>`;});
+  el.innerHTML=SVG(W,H,g);
+  $("#s-sys").textContent="Confirmed and alleged, "+D.systems.period+". Lower is better.";
+  $("#f-sys").textContent="Source: "+D.systems.source+".";
+}
+function chartQuad(){
+  const el=$("#c-quad"),W=el.clientWidth,H=380,m={l:46,r:62,t:12,b:44};
+  const ids=D.per_year.map(e=>e.id).filter(id=>D.total.some(e=>e.id===id)),a=[0,9],b=[0,7]; // log10 domains
+  const X=v=>m.l+(Math.log10(v)-a[0])/(a[1]-a[0])*(W-m.l-m.r),Y=v=>H-m.b-(Math.log10(v)-b[0])/(b[1]-b[0])*(H-m.t-m.b);
+  const lab=v=>v>=1e9?"1B":v>=1e6?v/1e6+"M":v>=1e3?v/1e3+"k":v;
+  const qx=X(Math.pow(10,4.5)),qy=Y(Math.pow(10,3.5));
+  let g=`<rect x="${m.l}" y="${qy}" width="${qx-m.l}" height="${H-m.b-qy}" fill="#f3f3f1"/><text x="${m.l+8}" y="${qy+16}">Most attractive quadrant</text>`;
+  for(let k=a[0];k<=a[1];k+=2){const v=Math.pow(10,k);g+=`<line x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${H-m.b}" stroke="#e6e6e6"/><text x="${X(v)}" y="${H-m.b+16}" text-anchor="middle">${lab(v)}</text>`;}
+  for(let k=b[0];k<=b[1];k++){const v=Math.pow(10,k);g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e6e6e6"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${lab(v)}</text>`;}
+  g+=`<line x1="${qx}" x2="${qx}" y1="${m.t}" y2="${H-m.b}" stroke="#000"/><line x1="${m.l}" x2="${W-m.r}" y1="${qy}" y2="${qy}" stroke="#000"/>`+
+     `<text x="${(m.l+W-m.r)/2}" y="${H-6}" text-anchor="middle">Total deaths</text><text transform="translate(12 ${(m.t+H-m.b)/2}) rotate(-90)" text-anchor="middle">Deaths per year</text>`;
+  const left={cars:1,hiv:1};
+  ids.forEach(id=>{const y=D.per_year.find(e=>e.id===id),t=D.total.find(e=>e.id===id),cx=X(t.sort),cy=Y(y.sort),ai=id==="ai";
+    if(t.lo!==t.hi) g+=`<line x1="${X(t.lo)}" x2="${X(t.hi)}" y1="${cy}" y2="${cy}" stroke="#9a9a9a" stroke-width="1.5"/>`;
+    if(y.lo!==y.hi) g+=`<line x1="${cx}" x2="${cx}" y1="${Y(y.lo)}" y2="${Y(y.hi)}" stroke="#9a9a9a" stroke-width="1.5"/>`;
+    g+=`<circle cx="${cx}" cy="${cy}" r="6.5" fill="${ai?"#000":"#e3120b"}" stroke="#fff" stroke-width="2" data-tip="${esc(`<b>${y.name}</b>${score(y).main}${score(y).sub?" ("+score(y).sub+")":""} a year (${y.basis.toLowerCase()}). ${score(t).main}${score(t).sub?" ("+score(t).sub+")":""} in total, ${t.period}.`)}"/>`+
+       `<text class="k" x="${cx+(left[id]?-11:11)}" y="${cy+(ai?18:4)}" text-anchor="${left[id]?"end":"start"}">${esc(y.name)}</text>`;});
+  el.innerHTML=SVG(W,H,g);
+}
+function drawCharts(){chartTrend();chartSystems();chartQuad();}
+$("#panels").addEventListener("pointermove",ev=>{
+  const t=ev.target.closest&&ev.target.closest("[data-tip]"),panel=ev.target.closest(".panel");
+  document.querySelectorAll(".ptip").forEach(p=>{if(!t||p.parentNode!==panel)p.style.display="none";});
+  if(!t||!panel)return;
+  const tip=panel.querySelector(".ptip"),r=panel.getBoundingClientRect();
+  tip.innerHTML=t.dataset.tip;tip.style.display="block";
+  tip.style.left=Math.max(0,Math.min(ev.clientX-r.left+14,r.width-tip.offsetWidth-2))+"px";tip.style.top=(ev.clientY-r.top+16)+"px";
+});
+$("#panels").addEventListener("pointerleave",()=>document.querySelectorAll(".ptip").forEach(p=>p.style.display="none"));
+
 let drawn=false,lastW=0;
-renderTabs();renderHeader();renderChips();renderBoard();renderSystems();renderStatic();
+renderTabs();renderHeader();renderChips();renderBoard();renderSystems();renderStatic();drawCharts();
 setInterval(tick,250);tick();
-const first=()=>{if(drawn)return;drawn=true;lastW=window.innerWidth;drawScale(true);};
+const first=()=>{if(drawn)return;drawn=true;lastW=window.innerWidth;drawScale(true);drawCharts();};
 (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(first);
 setTimeout(first,1800);
-let rz;window.addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(drawn&&window.innerWidth!==lastW){lastW=window.innerWidth;drawScale(false);}},150);});
+let rz;window.addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(drawn&&window.innerWidth!==lastW){lastW=window.innerWidth;drawScale(false);drawCharts();}},150);});
 </script>
 </body>
 </html>

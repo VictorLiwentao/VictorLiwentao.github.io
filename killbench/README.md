@@ -11,6 +11,12 @@ Live at <https://victorliwentao.github.io/killbench/>.
 
 Both tracks drive the same page: a figure that draws every entry as a circle with area proportional to its deaths, and a leaderboard with a log or linear plot, the source for each row, and notes behind each row. The per-year track also shows a live count since the page was opened. A separate table lists confirmed and alleged deaths for each AI system.
 
+## Charts
+
+- **Cumulative deaths attributed to AI systems**: the running total after each dated incident on a log axis, with a least-squares trend, its doubling time and a bootstrap band. The fit is computed in `scripts/build.py`.
+- **Deaths attributed, by AI system**: confirmed and alleged deaths per system.
+- **Deaths per year against total deaths**: the entries scored on both tracks, on log axes.
+
 ## Ranking
 
 - A row is ranked by its central estimate if the source gives one, else by its single value, else by the geometric midpoint of its range.

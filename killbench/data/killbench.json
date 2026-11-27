@@ -692,5 +692,271 @@
       "label": "AI Impacts, 2023 Expert Survey on Progress in AI: methodology FAQ",
       "url": "https://blog.aiimpacts.org/p/faq-expert-survey-on-progress-in"
     }
+  ],
+  "incidents": [
+    {
+      "date": "2016-01-20",
+      "listed": "20 Jan 2016",
+      "system": "Tesla Autopilot",
+      "deaths": 1,
+      "status": "alleged",
+      "kind": "Driving"
+    },
+    {
+      "date": "2016-05-07",
+      "listed": "7 May 2016",
+      "system": "Tesla Autopilot",
+      "deaths": 1,
+      "status": "confirmed",
+      "kind": "Driving"
+    },
+    {
+      "date": "2018-03-18",
+      "listed": "18 Mar 2018",
+      "system": "Uber ATG test vehicle",
+      "deaths": 1,
+      "status": "confirmed",
+      "kind": "Driving"
+    },
+    {
+      "date": "2018-03-23",
+      "listed": "23 Mar 2018",
+      "system": "Tesla Autopilot",
+      "deaths": 1,
+      "status": "confirmed",
+      "kind": "Driving"
+    },
+    {
+      "date": "2018-04-29",
+      "listed": "29 Apr 2018",
+      "system": "Tesla Autopilot",
+      "deaths": 1,
+      "status": "alleged",
+      "kind": "Driving"
+    },
+    {
+      "date": "2019-03-01",
+      "listed": "1 Mar 2019",
+      "system": "Tesla Autopilot",
+      "deaths": 1,
+      "status": "confirmed",
+      "kind": "Driving"
+    },
+    {
+      "date": "2019-04-25",
+      "listed": "25 Apr 2019",
+      "system": "Tesla Autopilot",
+      "deaths": 1,
+      "status": "confirmed",
+      "kind": "Driving"
+    },
+    {
+      "date": "2019-08-24",
+      "listed": "24 Aug 2019",
+      "system": "Tesla Autopilot",
+      "deaths": 1,
+      "status": "alleged",
+      "kind": "Driving"
+    },
+    {
+      "date": "2019-12-29",
+      "listed": "29 Dec 2019",
+      "system": "Tesla Autopilot",
+      "deaths": 2,
+      "status": "alleged",
+      "kind": "Driving"
+    },
+    {
+      "date": "2022-07-15",
+      "listed": "Jul 2022",
+      "system": "Tesla Autopilot",
+      "deaths": 1,
+      "status": "alleged",
+      "kind": "Driving"
+    },
+    {
+      "date": "2023-02-18",
+      "listed": "18 Feb 2023",
+      "system": "Tesla Autopilot",
+      "deaths": 1,
+      "status": "alleged",
+      "kind": "Driving"
+    },
+    {
+      "date": "2023-03-15",
+      "listed": "2023",
+      "system": "Chai (Eliza persona)",
+      "deaths": 1,
+      "status": "alleged",
+      "kind": "Chatbot"
+    },
+    {
+      "date": "2023-05-23",
+      "listed": "23 May 2023",
+      "system": "nH Predict",
+      "deaths": 1,
+      "status": "alleged",
+      "kind": "Other"
+    },
+    {
+      "date": "2023-11-08",
+      "listed": "8 Nov 2023",
+      "system": "Character.AI",
+      "deaths": 1,
+      "status": "alleged",
+      "kind": "Chatbot"
+    },
+    {
+      "date": "2023-11-28",
+      "listed": "28 Nov 2023",
+      "system": "Tesla FSD",
+      "deaths": 1,
+      "status": "alleged",
+      "kind": "Driving"
+    },
+    {
+      "date": "2024-02-28",
+      "listed": "28 Feb 2024",
+      "system": "Character.AI",
+      "deaths": 1,
+      "status": "alleged",
+      "kind": "Chatbot"
+    },
+    {
+      "date": "2024-04-19",
+      "listed": "19 Apr 2024",
+      "system": "Tesla FSD",
+      "deaths": 1,
+      "status": "alleged",
+      "kind": "Driving"
+    },
+    {
+      "date": "2025-02-15",
+      "listed": "Feb 2025",
+      "system": "ChatGPT",
+      "deaths": 1,
+      "status": "alleged",
+      "kind": "Chatbot"
+    },
+    {
+      "date": "2025-04-11",
+      "listed": "11 Apr 2025",
+      "system": "ChatGPT",
+      "deaths": 1,
+      "status": "alleged",
+      "kind": "Chatbot"
+    },
+    {
+      "date": "2025-04-17",
+      "listed": "17 Apr 2025",
+      "system": "ChatGPT",
+      "deaths": 2,
+      "status": "alleged",
+      "kind": "Chatbot"
+    },
+    {
+      "date": "2025-05-31",
+      "listed": "31 May 2025",
+      "system": "ChatGPT",
+      "deaths": 1,
+      "status": "alleged",
+      "kind": "Chatbot"
+    },
+    {
+      "date": "2025-06-02",
+      "listed": "2 Jun 2025",
+      "system": "ChatGPT",
+      "deaths": 1,
+      "status": "alleged",
+      "kind": "Chatbot"
+    },
+    {
+      "date": "2025-07-01",
+      "listed": "2025",
+      "system": "ChatGPT",
+      "deaths": 1,
+      "status": "alleged",
+      "kind": "Chatbot"
+    },
+    {
+      "date": "2025-07-02",
+      "listed": "2 Jul 2025",
+      "system": "ChatGPT",
+      "deaths": 1,
+      "status": "alleged",
+      "kind": "Chatbot"
+    },
+    {
+      "date": "2025-07-25",
+      "listed": "25 Jul 2025",
+      "system": "ChatGPT",
+      "deaths": 1,
+      "status": "alleged",
+      "kind": "Chatbot"
+    },
+    {
+      "date": "2025-08-04",
+      "listed": "4 Aug 2025",
+      "system": "ChatGPT",
+      "deaths": 1,
+      "status": "alleged",
+      "kind": "Chatbot"
+    },
+    {
+      "date": "2025-08-07",
+      "listed": "7 Aug 2025",
+      "system": "ChatGPT",
+      "deaths": 1,
+      "status": "alleged",
+      "kind": "Chatbot"
+    },
+    {
+      "date": "2025-08-15",
+      "listed": "Aug 2025",
+      "system": "ChatGPT",
+      "deaths": 2,
+      "status": "alleged",
+      "kind": "Chatbot"
+    },
+    {
+      "date": "2025-10-02",
+      "listed": "2 Oct 2025",
+      "system": "Gemini",
+      "deaths": 1,
+      "status": "alleged",
+      "kind": "Chatbot"
+    },
+    {
+      "date": "2026-02-10",
+      "listed": "10 Feb 2026",
+      "system": "ChatGPT",
+      "deaths": 8,
+      "status": "alleged",
+      "kind": "Chatbot"
+    },
+    {
+      "date": "2026-02-15",
+      "listed": "Feb 2026",
+      "system": "ChatGPT",
+      "deaths": 1,
+      "status": "alleged",
+      "kind": "Chatbot"
+    },
+    {
+      "date": "2026-02-16",
+      "listed": "Feb 2026",
+      "system": "openpilot (FrogPilot fork)",
+      "deaths": 2,
+      "status": "alleged",
+      "kind": "Driving"
+    },
+    {
+      "date": "2026-06-19",
+      "listed": "19 Jun 2026",
+      "system": "Tesla FSD",
+      "deaths": 1,
+      "status": "alleged",
+      "kind": "Driving"
+    }
   ]
 }

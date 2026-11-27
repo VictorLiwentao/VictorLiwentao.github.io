@@ -30,6 +30,47 @@ with open(root / "data" / "killbench.csv", "w", newline="", encoding="utf-8") as
                         round(e["lo"], 2), round(e["hi"], 2), "yes" if e.get("floor") else "", e["period"],
                         e["refs"][0]["label"], e["refs"][0]["url"]])
 
+# ---- trend in cumulative deaths attributed to AI systems -------------------
+# Least-squares line through log2(cumulative count) at each dated incident.
+import datetime, random
+
+def dec_year(iso):
+    d = datetime.date.fromisoformat(iso)
+    start = datetime.date(d.year, 1, 1)
+    return d.year + (d - start).days / (366 if d.year % 4 == 0 else 365)
+
+def ols(pts):
+    n = len(pts); mx = sum(p[0] for p in pts) / n; my = sum(p[1] for p in pts) / n
+    sxx = sum((p[0] - mx) ** 2 for p in pts)
+    b = sum((p[0] - mx) * (p[1] - my) for p in pts) / sxx
+    return my - b * mx, b
+
+inc = sorted(data["incidents"], key=lambda i: i["date"])
+cum, pts = 0, []
+for i in inc:
+    cum += i["deaths"]; i["t"] = round(dec_year(i["date"]), 4); i["cum"] = cum
+    pts.append((i["t"], math.log2(cum)))
+a0, b0 = ols(pts)
+rng = random.Random(7)
+grid = [2016 + k * 0.5 for k in range(0, 31)]  # 2016 .. 2031
+fits = []
+for _ in range(2000):
+    sample = [rng.choice(pts) for _ in pts]
+    if len({p[0] for p in sample}) > 2:
+        fits.append(ols(sample))
+def pct(vals, q):
+    vals = sorted(vals); return vals[min(len(vals) - 1, int(q * len(vals)))]
+cars = next(e for e in data["per_year"] if e["id"] == "cars")["sort"]
+data["trend"] = {
+    "intercept": a0, "slope": b0, "doubling_years": 1 / b0,
+    "doubling_lo": 1 / pct([f[1] for f in fits], 0.975), "doubling_hi": 1 / pct([f[1] for f in fits], 0.025),
+    "band": [[t, pct([f[0] + f[1] * t for f in fits], 0.025), pct([f[0] + f[1] * t for f in fits], 0.975)] for t in grid],
+    "cars_year": (math.log2(cars) - a0) / b0,
+    "last_t": inc[-1]["t"], "n": len(inc),
+}
+print("trend: doubling %.2f yr (%.2f-%.2f), reaches one year of road deaths in %.0f" % (
+    data["trend"]["doubling_years"], data["trend"]["doubling_lo"], data["trend"]["doubling_hi"], data["trend"]["cars_year"]))
+
 tpl = (root / "scripts" / "template.html").read_text(encoding="utf-8")
 assert "/*__DATA__*/" in tpl
 blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
