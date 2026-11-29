@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KillBench: a benchmark of things that kill people</title>
-<meta name="description" content="KillBench ranks things that kill people on two tracks, deaths per year and total deaths, and scores AI systems on the same scale. Lower is better.">
+<title>KillBench: the AI death count so far</title>
+<meta name="description" content="Many people say AI is going to kill us all, and put a number on it. KillBench counts the deaths attributed to AI systems so far and ranks them against everything else that kills people, per year and in total.">
 <meta property="og:title" content="KillBench">
-<meta property="og:description" content="A benchmark of things that kill people, with AI systems scored on the same scale. Lower is better.">
+<meta property="og:description" content="Many people say AI is going to kill us all, and put a number on it. This is the count so far.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://victorliwentao.github.io/killbench/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -164,6 +164,11 @@ h2{font-size:clamp(34px,4.6vw,58px)}
 .plegend i.sq{border-radius:0}
 .plegend i.ln{width:22px;height:0;border-radius:0;background:none;border-top:2.5px solid var(--black)}
 .plegend i.ln.r{border-color:var(--red)}
+.plegend i.pill{width:22px;border-radius:6px;background:color-mix(in srgb,var(--red) 55%,transparent)}
+.plegend i.pill.f{background:linear-gradient(90deg,var(--red) 0 11px,color-mix(in srgb,var(--red) 16%,transparent) 11px)}
+.plegend i.o{background:var(--white);border:2px solid var(--red)}
+.plegend i.ln.t{border-top-width:1.5px}
+#charts{padding-top:0}
 .plegend i.bd{width:22px;height:11px;border-radius:0;background:color-mix(in srgb,var(--red) 16%,transparent)}
 .chart{margin-top:10px}
 .chart svg{display:block;overflow:visible}
@@ -265,6 +270,7 @@ footer p+p{margin-top:8px}
       <a href="#top">KillBench</a>
       <nav aria-label="Sections">
         <a href="#leaderboard">Leaderboard</a>
+        <a href="#pdoom">P(doom)</a>
         <a href="#charts">Charts</a>
         <a href="#systems">AI systems</a>
         <a href="#method">Method</a>
@@ -274,7 +280,7 @@ footer p+p{margin-top:8px}
     </div>
     <h1 class="disp">KillBench</h1>
     <div class="intro">
-      <p class="lede">A benchmark of things that kill people. Lower is better.</p>
+      <p class="lede">Many people say AI is going to kill us all, and put a number on it. This is the count so far.</p>
       <p class="result" id="result"></p>
     </div>
     <figure class="scale">
@@ -312,12 +318,28 @@ footer p+p{margin-top:8px}
     <noscript><p class="sub">The leaderboard needs JavaScript. The same data is in <a href="data/killbench.csv">killbench.csv</a>.</p></noscript>
   </div></section>
 
+  <section id="pdoom" class="soft"><div class="wrap">
+    <h2 class="disp">P(doom)</h2>
+    <p class="sub">P(doom) is shorthand for the probability a person gives that AI causes human extinction or something comparably bad. These are the numbers people have stated.</p>
+    <div class="panels" id="panels-p">
+      <figure class="panel wide">
+        <h3 class="ptitle">Stated P(doom)</h3>
+        <p class="psub">The figure each person has given publicly. They do not all mean the same outcome or the same time span, so rows are not strictly comparable.</p>
+        <p class="plegend"><span><i class="r"></i>Single figure</span><span><i class="pill"></i>Range</span><span><i class="pill f"></i>At least</span><span><i class="o"></i>Above zero, no figure given</span><span><i class="ln t"></i>AI researchers, 2023 survey</span></p>
+        <div class="chart" id="c-pdoom"></div>
+        <p class="pnote" id="n-pdoom"></p>
+        <p class="pfoot"><span id="f-pdoom"></span><b>KillBench</b></p>
+        <div class="ptip"></div>
+      </figure>
+    </div>
+  </div></section>
+
   <section id="charts" class="soft"><div class="wrap">
     <h2 class="disp">Charts</h2>
     <div class="panels" id="panels">
       <figure class="panel wide">
         <h3 class="ptitle">Cumulative deaths attributed to AI systems</h3>
-        <p class="psub">Running total after each incident, confirmed or alleged. Log scale; lower is better.</p>
+        <p class="psub">Running total after each incident, confirmed or alleged. Log scale.</p>
         <p class="plegend"><span><i></i>Confirmed</span><span><i class="r"></i>Alleged</span><span><i class="ln"></i>Running total</span><span><i class="ln r"></i>Trend, dashed where extrapolated</span><span><i class="bd"></i>95% bootstrap band</span></p>
         <div class="chart" id="c-trend"></div>
         <p class="pnote" id="n-trend"></p>
@@ -364,19 +386,20 @@ footer p+p{margin-top:8px}
     <div>
       <h2 class="disp">Method</h2>
       <ul class="spec">
-        <li><b>Two tracks</b><span>Deaths per year ranks causes that are still killing people, on the latest annual estimate. Total deaths ranks counts over a stated period, which is where finished episodes such as a famine or a pandemic belong. Lower is better on both.</span></li>
+        <li><b>Two tracks</b><span>Deaths per year ranks causes that are still killing people, on the latest annual estimate. Total deaths ranks counts over a stated period, which is where finished episodes such as a famine or a pandemic belong.</span></li>
         <li><b>Per year</b><span>The source's annual estimate, worldwide unless the row says otherwise. Two rows are averages over a past period and say so.</span></li>
         <li><b>Total</b><span>The source's count for the period shown on the row. Periods differ, from two years to a century, so read the period with the number.</span></li>
         <li><b>Sources</b><span>One primary source per row, preferring WHO and UN statistics, then peer-reviewed estimates, then institutional estimates, then curated trackers.</span></li>
         <li><b>Uncertainty</b><span>Where the source gives an interval, or published estimates disagree, the row shows the range. A row with a range and no central estimate is ranked by the geometric midpoint.</span></li>
         <li><b>AI attribution</b><span>A death is <em>confirmed</em> when a court, coroner, regulator or accident investigator has found that a machine-learning system caused or contributed to it. It is <em>alleged</em> when a named system is blamed in a lawsuit, an open investigation, or reporting by at least two news organisations. These are the primary tracker's definitions. Both tracks count both; the total's lower bound is the confirmed count.</span></li>
+        <li><b>P(doom)</b><span>The estimates are quoted as listed on Wikipedia and are not scored or checked against each original statement.</span></li>
         <li><b>Comparison rows</b><span>Boeing MCAS and industrial robots are conventional automation, not machine learning. They do not count towards the AI score.</span></li>
       </ul>
     </div>
     <div id="limitations">
       <h2 class="disp">Limits</h2>
       <ul class="spec">
-        <li><b>Retrospective</b><span>KillBench scores recorded deaths, not risk. Much of the concern about advanced AI is about future harm: in a 2023 survey of 2,778 AI researchers, the median respondent gave a 5% chance of outcomes as bad as human extinction. A low score here is not evidence about that.</span></li>
+        <li><b>Not a forecast</b><span>KillBench counts what has happened. P(doom) is a claim about what will happen, and its fast-takeoff version, FOOM, expects few deaths until very late. A low count here does not test either claim. In a 2023 survey of 2,778 AI researchers the median answer was 5% and the mean 14.4%.</span></li>
         <li><b>Incomplete AI data</b><span>Trackers depend on lawsuits and news reports. Driver-assistance deaths in 2025 are missing, deaths nobody has linked to a system are not counted, and alleged cases may not hold up.</span></li>
         <li><b>Military use</b><span>Not scored. Reporting says an AI system called Lavender marked up to 37,000 people in Gaza as targets. The Israeli military disputes the account, and no source attributes a number of deaths to the software.</span></li>
         <li><b>Unequal scope</b><span>Knives counts homicides only, Malaria excludes other mosquito-borne diseases, Industrial robots covers one country, and the COVID-19 total covers two years of excess deaths.</span></li>
@@ -394,7 +417,7 @@ footer p+p{margin-top:8px}
       <p class="files"><a href="data/killbench.csv">killbench.csv<span>both tracks</span></a><a href="data/killbench.json">killbench.json<span>full data</span></a></p>
       <h3 class="disp next">Cite</h3>
       <pre id="bib">@misc{killbench2026,
-  title  = {KillBench: A Benchmark of Things That Kill People},
+  title  = {KillBench: Deaths Attributed to AI Systems, Counted and Ranked},
   author = {VictorLiwentao},
   year   = {2026},
   url    = {https://victorliwentao.github.io/killbench/}
@@ -554,7 +577,7 @@ function renderBoard(){
   if(!state.desc) list=[...list].reverse();
   el.className="board "+state.track+(state.scale==="lin"?" lin":"");
   el.innerHTML=`<div class="bhead"><span class="hx">#</span><span>Entry</span>`+
-    `<button type="button" class="sort" id="sort" title="Reverse the order">${T().label} ${state.desc?"↓":"↑"}<small>lower is better</small></button>`+
+    `<button type="button" class="sort" id="sort" title="Reverse the order">${T().label} ${state.desc?"↓":"↑"}</button>`+
     `<div class="axis" aria-hidden="true">${axis()}</div>`+
     (year?`<span class="hx">One death every<small>live count since you arrived</small></span><span class="hx">Basis and source</span>`:`<span class="hx">Period</span><span class="hx">Source</span>`)+
     `<span class="hx"></span></div>`+
@@ -668,7 +691,7 @@ function chartTrend(){
   const ax=X(x0)+12,ay=Y(620);
   if(!narrow) g+=`<text class="big" x="${ax}" y="${ay}">Doubling time: ${TR.doubling_years.toFixed(1)} years</text><text x="${ax}" y="${ay+18}">95% interval ${TR.doubling_lo.toFixed(1)} to ${TR.doubling_hi.toFixed(1)} years</text>`;
   el.innerHTML=(narrow?`<p class="pstat"><b>Doubling time: ${TR.doubling_years.toFixed(1)} years</b> 95% interval ${TR.doubling_lo.toFixed(1)} to ${TR.doubling_hi.toFixed(1)} years</p>`:"")+SVG(W,H,g);
-  $("#n-trend").textContent="Continued unchanged, the trend reaches "+full(fit(x1))+" deaths by "+x1+" and one year of road traffic deaths ("+compact(yr("cars").sort)+") in "+Math.round(TR.cars_year)+". It is a straight line through "+TR.n+" incidents, most of them alleged, and not a forecast.";
+  $("#n-trend").textContent="Continued unchanged, the trend reaches "+full(fit(x1))+" deaths by "+x1+" and one year of road traffic deaths ("+compact(yr("cars").sort)+") in "+Math.round(TR.cars_year)+". It is a straight line through "+TR.n+" incidents, most of them alleged, and not a forecast. The fast-takeoff view, known as FOOM, expects the count to stay low and then jump, which no trend line would show.";
   $("#f-trend").textContent="Source: hasaikilledanyone.com, snapshot of "+fmtDate(D.ai_snapshot)+". Incidents the tracker dates only to a month or year are placed mid-period. Trend: least-squares fit to log₂ of the running total; band from 2,000 resamples of the incidents. Running totals are not independent, so the band is too narrow.";
 }
 function chartSystems(){
@@ -685,7 +708,7 @@ function chartSystems(){
     g+=`<text class="k" x="${cx}" y="${Y(tot)-7}" text-anchor="middle" style="font-size:14px">${tot}</text>`+
        `<text class="k" transform="translate(${cx+4} ${H-m.b+14}) rotate(-38)" text-anchor="end" style="font-weight:600">${esc(short[r.system]||r.system)}</text>`;});
   el.innerHTML=SVG(W,H,g);
-  $("#s-sys").textContent="Confirmed and alleged, "+D.systems.period+". Lower is better.";
+  $("#s-sys").textContent="Confirmed and alleged, "+D.systems.period+".";
   $("#f-sys").textContent="Source: "+D.systems.source+".";
 }
 function chartQuad(){
@@ -707,8 +730,31 @@ function chartQuad(){
        `<text class="k" x="${cx+(left[id]?-11:11)}" y="${cy+(ai?18:4)}" text-anchor="${left[id]?"end":"start"}">${esc(y.name)}</text>`;});
   el.innerHTML=SVG(W,H,g);
 }
-function drawCharts(){chartTrend();chartSystems();chartQuad();}
-$("#panels").addEventListener("pointermove",ev=>{
+function chartPdoom(){
+  const P=D.pdoom,el=$("#c-pdoom"),W=el.clientWidth,narrow=W<700,rh=narrow?27:24,m={l:narrow?128:410,r:narrow?70:92,t:30,b:26},H=m.t+P.rows.length*rh+m.b;
+  const X=v=>m.l+v/100*(W-m.l-m.r),bot=H-m.b;
+  let g="";
+  [0,25,50,75,100].forEach(v=>{g+=`<line x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${bot}" stroke="#d9d9d9"/><text x="${X(v)}" y="${H-8}" text-anchor="middle">${v}%</text>`;});
+  const sv=P.survey;
+  g+=`<line x1="${X(sv.median)}" x2="${X(sv.median)}" y1="${m.t-8}" y2="${bot}" stroke="#000" stroke-width="1.5"/><line x1="${X(sv.mean)}" x2="${X(sv.mean)}" y1="${m.t-8}" y2="${bot}" stroke="#000" stroke-width="1.5"/>`+
+     `<text x="${X(sv.mean)+7}" y="${m.t-10}">${narrow?"Survey":sv.year+" survey of AI researchers:"} median ${sv.median}%, mean ${sv.mean}%</text>`;
+  P.rows.forEach((r,i)=>{const y=m.t+i*rh+rh/2,tip=esc(`<b>${r.name}</b>${r.role}. Stated P(doom): ${r.text}.${r.note?" "+r.note:""}`);
+    g+=`<line x1="0" x2="${W}" y1="${y+rh/2}" y2="${y+rh/2}" stroke="#ececec"/>`+
+       `<text class="k" x="0" y="${y+4}">${esc(r.name)}</text>`+(narrow?"":`<text x="158" y="${y+4}">${esc(r.role)}</text>`)+
+       `<text class="k" x="${W-m.r+14}" y="${y+4}">${esc(r.text)}</text>`;
+    if(r.kind==="range"&&X(r.hi)-X(r.lo)>3) g+=`<rect x="${X(r.lo)-5.5}" y="${y-5.5}" width="${X(r.hi)-X(r.lo)+11}" height="11" rx="5.5" fill="#e3120b" fill-opacity=".55"/>`;
+    else if(r.kind==="atleast") g+=`<rect x="${X(r.lo)-5.5}" y="${y-5.5}" width="${X(100)-X(r.lo)+11}" height="11" rx="5.5" fill="#e3120b" fill-opacity=".16"/><circle cx="${X(r.lo)}" cy="${y}" r="5.5" fill="#e3120b"/>`;
+    else if(r.kind==="gt0") g+=`<circle cx="${X(0)}" cy="${y}" r="4.5" fill="#fff" stroke="#e3120b" stroke-width="2"/>`;
+    else g+=`<circle cx="${X((r.lo+r.hi)/2)}" cy="${y}" r="5.5" fill="#e3120b"/>`;
+    g+=`<rect x="0" y="${y-rh/2}" width="${W}" height="${rh}" fill="transparent" data-tip="${tip}"/>`;});
+  el.innerHTML=SVG(W,H,g);
+  const ai=D.total.find(e=>e.id==="ai");
+  $("#n-pdoom").textContent="Counted so far: "+full(ai.sort)+" deaths attributed to AI systems, among about "+(D.world_population/1e9).toFixed(1)+" billion people alive. That is a count, not a probability, and it does not test any row above. On the fast-takeoff view, known as FOOM, the count stays low until very late.";
+  $("#f-pdoom").textContent="Source: "+P.source+", as read on "+fmtDate(P.as_of)+"; descriptions shortened from the same table. Survey: mean and median answer on extinction or similarly severe disempowerment within 100 years.";
+}
+function drawCharts(){chartPdoom();chartTrend();chartSystems();chartQuad();}
+for(const pid of ["#panels","#panels-p"]){const host=$(pid);
+host.addEventListener("pointermove",ev=>{
   const t=ev.target.closest&&ev.target.closest("[data-tip]"),panel=ev.target.closest(".panel");
   document.querySelectorAll(".ptip").forEach(p=>{if(!t||p.parentNode!==panel)p.style.display="none";});
   if(!t||!panel)return;
@@ -716,7 +762,7 @@ $("#panels").addEventListener("pointermove",ev=>{
   tip.innerHTML=t.dataset.tip;tip.style.display="block";
   tip.style.left=Math.max(0,Math.min(ev.clientX-r.left+14,r.width-tip.offsetWidth-2))+"px";tip.style.top=(ev.clientY-r.top+16)+"px";
 });
-$("#panels").addEventListener("pointerleave",()=>document.querySelectorAll(".ptip").forEach(p=>p.style.display="none"));
+host.addEventListener("pointerleave",()=>document.querySelectorAll(".ptip").forEach(p=>p.style.display="none"));}
 
 let drawn=false,lastW=0;
 renderTabs();renderHeader();renderChips();renderBoard();renderSystems();renderStatic();drawCharts();

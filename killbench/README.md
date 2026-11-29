@@ -1,6 +1,6 @@
 # KillBench
 
-A benchmark of things that kill people, with AI systems scored on the same scale. Lower is better.
+Many people say AI is going to kill us all, and put a number on it. KillBench counts the deaths attributed to AI systems so far and ranks them against everything else that kills people, per year and in total. It also charts the stated P(doom) estimates the count sits beside.
 
 Live at <https://victorliwentao.github.io/killbench/>.
 
@@ -13,6 +13,7 @@ Both tracks drive the same page: a figure that draws every entry as a circle wit
 
 ## Charts
 
+- **Stated P(doom)**: the probability each listed person has given that AI causes human extinction or something comparably bad, as listed on Wikipedia, with the median and mean from the 2023 survey of AI researchers. Shown for context; not scored.
 - **Cumulative deaths attributed to AI systems**: the running total after each dated incident on a log axis, with a least-squares trend, its doubling time and a bootstrap band. The fit is computed in `scripts/build.py`.
 - **Deaths attributed, by AI system**: confirmed and alleged deaths per system.
 - **Deaths per year against total deaths**: the entries scored on both tracks, on log axes.

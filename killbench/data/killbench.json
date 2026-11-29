@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-27",
+  "updated": "2026-11-29",
   "ai_snapshot": "2026-11-15",
   "per_year": [
     {
@@ -691,6 +691,10 @@
     {
       "label": "AI Impacts, 2023 Expert Survey on Progress in AI: methodology FAQ",
       "url": "https://blog.aiimpacts.org/p/faq-expert-survey-on-progress-in"
+    },
+    {
+      "label": "Wikipedia, P(doom)",
+      "url": "https://en.wikipedia.org/wiki/P(doom)"
     }
   ],
   "incidents": [
@@ -958,5 +962,318 @@
       "status": "alleged",
       "kind": "Driving"
     }
-  ]
+  ],
+  "pdoom": {
+    "source": "Wikipedia, P(doom), table of notable values",
+    "url": "https://en.wikipedia.org/wiki/P(doom)",
+    "as_of": "2026-11-29",
+    "survey": {
+      "year": 2023,
+      "median": 5,
+      "mean": 14.4
+    },
+    "rows": [
+      {
+        "name": "Roman Yampolskiy",
+        "role": "Computer scientist",
+        "lo": 99.9,
+        "hi": 99.999999,
+        "text": "99.9%+",
+        "kind": "range",
+        "note": "",
+        "sort": 99.9499995
+      },
+      {
+        "name": "Eliezer Yudkowsky",
+        "role": "Founder of MIRI",
+        "lo": 95,
+        "hi": 100,
+        "text": ">95%",
+        "kind": "atleast",
+        "note": "",
+        "sort": 97.5
+      },
+      {
+        "name": "Max Tegmark",
+        "role": "Co-founder, Future of Life Institute",
+        "lo": 90,
+        "hi": 100,
+        "text": ">90%",
+        "kind": "atleast",
+        "note": "",
+        "sort": 95.0
+      },
+      {
+        "name": "Connor Leahy",
+        "role": "Co-founder of EleutherAI",
+        "lo": 90,
+        "hi": 100,
+        "text": "90%+",
+        "kind": "atleast",
+        "note": "",
+        "sort": 95.0
+      },
+      {
+        "name": "Dan Hendrycks",
+        "role": "Director, Center for AI Safety",
+        "lo": 80,
+        "hi": 100,
+        "text": ">80%",
+        "kind": "atleast",
+        "note": "",
+        "sort": 90.0
+      },
+      {
+        "name": "Andrew Critch",
+        "role": "Founder, Center for Applied Rationality",
+        "lo": 85,
+        "hi": 85,
+        "text": "85%",
+        "kind": "pt",
+        "note": "",
+        "sort": 85.0
+      },
+      {
+        "name": "Daniel Kokotajlo",
+        "role": "Founder, AI Futures Project",
+        "lo": 70,
+        "hi": 80,
+        "text": "70–80%",
+        "kind": "range",
+        "note": "",
+        "sort": 75.0
+      },
+      {
+        "name": "Zvi Mowshowitz",
+        "role": "AI writer",
+        "lo": 70,
+        "hi": 70,
+        "text": "70%",
+        "kind": "pt",
+        "note": "",
+        "sort": 70.0
+      },
+      {
+        "name": "Paul Christiano",
+        "role": "Head of research, US AI Safety Institute",
+        "lo": 50,
+        "hi": 50,
+        "text": "50%",
+        "kind": "pt",
+        "note": "",
+        "sort": 50.0
+      },
+      {
+        "name": "Holden Karnofsky",
+        "role": "Executive director, Open Philanthropy",
+        "lo": 50,
+        "hi": 50,
+        "text": "50%",
+        "kind": "pt",
+        "note": "",
+        "sort": 50.0
+      },
+      {
+        "name": "Emad Mostaque",
+        "role": "Co-founder of Stability AI",
+        "lo": 50,
+        "hi": 50,
+        "text": "50%",
+        "kind": "pt",
+        "note": "",
+        "sort": 50.0
+      },
+      {
+        "name": "Jan Leike",
+        "role": "Alignment researcher at Anthropic",
+        "lo": 10,
+        "hi": 90,
+        "text": "10–90%",
+        "kind": "range",
+        "note": "",
+        "sort": 50.0
+      },
+      {
+        "name": "Emmett Shear",
+        "role": "Co-founder of Twitch",
+        "lo": 5,
+        "hi": 50,
+        "text": "5–50%",
+        "kind": "range",
+        "note": "",
+        "sort": 27.5
+      },
+      {
+        "name": "Shane Legg",
+        "role": "Co-founder of Google DeepMind",
+        "lo": 5,
+        "hi": 50,
+        "text": "c. 5–50%",
+        "kind": "range",
+        "note": "",
+        "sort": 27.5
+      },
+      {
+        "name": "Yoshua Bengio",
+        "role": "Computer scientist, Turing Award winner",
+        "lo": 20,
+        "hi": 20,
+        "text": "20%",
+        "kind": "pt",
+        "note": "",
+        "sort": 20.0
+      },
+      {
+        "name": "Elon Musk",
+        "role": "CEO of X, Tesla and SpaceX",
+        "lo": 10,
+        "hi": 30,
+        "text": "c. 10–30%",
+        "kind": "range",
+        "note": "",
+        "sort": 20.0
+      },
+      {
+        "name": "Dario Amodei",
+        "role": "CEO of Anthropic",
+        "lo": 10,
+        "hi": 25,
+        "text": "10–25%",
+        "kind": "range",
+        "note": "",
+        "sort": 17.5
+      },
+      {
+        "name": "Geoffrey Hinton",
+        "role": "2024 Physics Nobel laureate",
+        "lo": 10,
+        "hi": 20,
+        "text": "10–20%",
+        "kind": "range",
+        "note": "His all-things-considered figure. He has given more than 50% as his independent impression.",
+        "sort": 15.0
+      },
+      {
+        "name": "Lina Khan",
+        "role": "Former chair of the US FTC",
+        "lo": 15,
+        "hi": 15,
+        "text": "c. 15%",
+        "kind": "pt",
+        "note": "",
+        "sort": 15.0
+      },
+      {
+        "name": "Vitalik Buterin",
+        "role": "Co-founder of Ethereum",
+        "lo": 12,
+        "hi": 12,
+        "text": "12%",
+        "kind": "pt",
+        "note": "",
+        "sort": 12.0
+      },
+      {
+        "name": "Lex Fridman",
+        "role": "Computer scientist and podcast host",
+        "lo": 10,
+        "hi": 10,
+        "text": "10%",
+        "kind": "pt",
+        "note": "",
+        "sort": 10.0
+      },
+      {
+        "name": "Toby Ord",
+        "role": "Philosopher, author of The Precipice",
+        "lo": 10,
+        "hi": 10,
+        "text": "10%",
+        "kind": "pt",
+        "note": "",
+        "sort": 10.0
+      },
+      {
+        "name": "Nate Silver",
+        "role": "Founder of FiveThirtyEight",
+        "lo": 5,
+        "hi": 10,
+        "text": "5–10%",
+        "kind": "range",
+        "note": "",
+        "sort": 7.5
+      },
+      {
+        "name": "Benjamin Mann",
+        "role": "Co-founder of Anthropic",
+        "lo": 0,
+        "hi": 10,
+        "text": "0–10%",
+        "kind": "range",
+        "note": "",
+        "sort": 5.0
+      },
+      {
+        "name": "Casey Newton",
+        "role": "Technology journalist",
+        "lo": 5,
+        "hi": 5,
+        "text": "5%",
+        "kind": "pt",
+        "note": "",
+        "sort": 5.0
+      },
+      {
+        "name": "Yann LeCun",
+        "role": "Former chief AI scientist at Meta",
+        "lo": 0,
+        "hi": 0.01,
+        "text": "<0.01%",
+        "kind": "pt",
+        "note": "",
+        "sort": 0.005
+      },
+      {
+        "name": "Sam Altman",
+        "role": "CEO of OpenAI",
+        "lo": 0,
+        "hi": 0,
+        "text": ">0%",
+        "kind": "gt0",
+        "note": "Says the risk is above zero without giving a figure.",
+        "sort": 0.004
+      },
+      {
+        "name": "Demis Hassabis",
+        "role": "CEO of Google DeepMind",
+        "lo": 0,
+        "hi": 0,
+        "text": ">0%",
+        "kind": "gt0",
+        "note": "Says the risk is above zero without giving a figure.",
+        "sort": 0.004
+      },
+      {
+        "name": "Grady Booch",
+        "role": "Software engineer",
+        "lo": 0,
+        "hi": 0,
+        "text": "c. 0%",
+        "kind": "pt",
+        "note": "",
+        "sort": 0.0
+      },
+      {
+        "name": "Marc Andreessen",
+        "role": "Co-founder of Andreessen Horowitz",
+        "lo": 0,
+        "hi": 0,
+        "text": "0%",
+        "kind": "pt",
+        "note": "",
+        "sort": 0.0
+      }
+    ]
+  },
+  "world_population": 8200000000
 }
