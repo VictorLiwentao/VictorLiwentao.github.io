@@ -10,10 +10,10 @@ const gkey = (i, j) => i * 100003 + j;
 // ---------------------------------------------------------------- procedural facades (v3: PBR, textured walls, reflective glass, parallax interiors)
 // style ids: 0 brick sash (academic), 1 modern ribbon, 2 curtain glass, 3 house, 4 storefront + flats, 5 utility/garage, 6 plain trim
 // wall material ids (fac.z = res + 2 * mtl): 0 brick, 1 stone, 2 concrete, 3 siding, 4 render
-const STYLE_CW = [3.4, 1.6, 1.5, 3.4, 4.2, 5.0, 4];
+const STYLE_CW = [3.4, 1.6, 1.5, 3.4, 4.2, 5.0, 4, 3.4, 3.0, 3.0, 1.9, 4.8];
 const FAC = { glow: { value: 0 }, litRes: { value: 0.55 }, litOff: { value: 0.3 }, litShop: { value: 0.85 }, day: { value: 1 }, sky: { value: COL('#b8cbe0') } };
 const FACADE_GLSL = `uniform float uGlow, uLitRes, uLitOff, uLitShop, uNight, uDay;
-uniform sampler2D tBrC, tBrN, tStC, tStN, tCoC, tCoN;
+uniform sampler2D tBrC, tBrN, tStC, tStN, tCoC, tCoN; uniform sampler2D uProg;
 varying vec2 vF; varying vec3 vFac; varying float vWY; varying vec3 vWN; varying vec3 vWP;
 vec3 facEmit = vec3(0.); float facRough = 0.85, facMetal = 0., facAO = 1.; vec3 facN = vec3(0., 0., 1.);
 float fh(vec2 p){ p = fract(p*vec2(234.34, 435.345)); p += dot(p, p+34.23); return fract(p.x*p.y); }
@@ -47,6 +47,9 @@ void facadeColor(inout vec3 col){
     col = tint * (0.6 + 0.66 * b.r) * mix(vec3(1.), vec3(0.72, 0.6, 0.66), b.b * 0.7); col = mix(col, vec3(0.6, 0.58, 0.54), b.g); facRough = 0.9; }
   else if (mtl < 1.5) { vec2 t = p / 4.; vec4 b = texture2D(tStC, t); facN = texture2D(tStN, t).xyz * 2. - 1.;
     col = tint * (0.78 + 0.32 * b.r) * (0.94 + 0.12 * b.b); col *= 1. - 0.25 * b.g; facRough = 0.8; }
+  else if (mtl > 4.5) { vec2 t = p / vec2(5.5, 3.2); vec4 b = texture2D(tStC, t); vec3 bn = texture2D(tStN, t).xyz * 2. - 1.; float rq = fn(p * 2.3) * 0.6 + fn(p * 7.1) * 0.4;
+    facN = normalize(vec3(bn.xy * 2.6 + (vec2(fn(p * 3.1 + 1.7), fn(p * 3.3 + 4.1)) - 0.5) * 0.9, bn.z));
+    col = tint * (0.7 + 0.42 * b.r) * (0.88 + 0.24 * rq) * mix(vec3(1.), vec3(1.06, 0.98, 0.9), b.b); col *= 1. - 0.42 * b.g; facRough = 0.9; }
   else if (mtl < 2.5) { vec2 t = p / 6.; float b = texture2D(tCoC, t).r; facN = texture2D(tCoN, t).xyz * 2. - 1.;
     vec2 pj = abs(fract(p / vec2(1.5, 3.8) + 0.5) - 0.5) * vec2(1.5, 3.8); float j = 1. - smoothstep(0.0, 0.025, min(pj.x, pj.y));
     col = tint * (0.82 + 0.3 * b) * (1. - 0.3 * j); facRough = 0.75; facN.x += j * 0.0; }
@@ -58,28 +61,71 @@ void facadeColor(inout vec3 col){
   facAO = mix(0.5, 1., smoothstep(0., 3.5, vWY));
   if (s == 6) return;
   // ---- window grid
-  float cw = 3.4, fl = 4.2, base = 0., bars = 0., lit = uLitOff, sill = 0., lintel = 0., glassK = 0.; vec2 lo = vec2(1.), hi = vec2(2.); vec3 frameC = vec3(0.93,0.91,0.86); float frameM = 0., frameR = 0.5;
-  if (s == 0) { cw=3.4; fl=4.2; lo=vec2(0.95,1.0); hi=vec2(2.45,3.35); bars=1.; sill=1.; lintel = mtl < 0.5 ? 1. : 0.; }
+  float arch = 0.; float cw = 3.4, fl = 4.2, base = 0., bars = 0., lit = uLitOff, sill = 0., lintel = 0., glassK = 0.; vec2 lo = vec2(1.), hi = vec2(2.); vec3 frameC = vec3(0.93,0.91,0.86); float frameM = 0., frameR = 0.5;
+  if (s == 0) { cw=3.4; fl=4.6; lo=vec2(0.95,1.05); hi=vec2(2.45,3.7); bars=1.; sill=1.; lintel = mtl < 0.5 ? 1. : 0.; }
+  else if (s == 11) { cw=4.8; fl=13.8; lo=vec2(1.0,4.2); hi=vec2(3.8,11.4); bars=1.; arch=1.; sill=1.; frameC=vec3(0.42,0.3,0.2); }
+  else if (s == 7) { cw=3.4; fl=4.6; lo=vec2(0.95,1.05); hi=vec2(2.45,3.7); bars=1.; sill=1.; arch = 2.; }
+  else if (s == 8) { cw=3.0; fl=4.4; lo=vec2(0.85,1.0); hi=vec2(2.15,3.45); bars=2.; arch = 1.; frameC=vec3(0.22,0.18,0.14); frameR = 0.6; }
+  else if (s == 9) { cw=3.0; fl=4.0; lo=vec2(0.3,1.05); hi=vec2(2.7,3.15); frameC=vec3(0.16,0.17,0.18); frameM=0.6; frameR=0.4; sill=1.; }
+  else if (s == 10) { cw=1.9; fl=4.1; lo=vec2(0.45,0.8); hi=vec2(1.45,3.2); frameC=vec3(0.2,0.2,0.21); frameM=0.5; }
   else if (s == 1) { cw=1.6; fl=3.8; lo=vec2(0.06,1.0); hi=vec2(1.54,2.85); frameC=vec3(0.22,0.24,0.27); frameM = 0.6; frameR = 0.4; }
   else if (s == 2) { cw=1.5; fl=3.8; lo=vec2(0.05,0.3); hi=vec2(1.45,3.7); frameC=vec3(0.3,0.33,0.37); glassK = 1.; frameM = 0.8; frameR = 0.35; }
   else if (s == 3) { cw=3.4; fl=3.0; lo=vec2(1.15,0.95); hi=vec2(2.25,2.35); bars=1.; lit=uLitRes; sill = 1.; }
   else if (s == 4) { if (p.y < 4.6) { cw=4.2; fl=4.6; lo=vec2(0.25,0.35); hi=vec2(3.95,3.9); frameC=vec3(0.13,0.14,0.15); lit=uLitShop; frameM = 0.5; } else { base=4.6; cw=3.0; fl=3.3; lo=vec2(0.9,0.9); hi=vec2(2.1,2.6); lit=uLitRes; sill = 1.; } }
   else { cw=5.0; fl=3.0; lo=vec2(0.2,1.0); hi=vec2(4.8,2.3); frameC=vec3(0.45); }
+  // facade programs: named buildings list their floors (height, window type, bay width, window width) from photos
+  float progK = 0.;
+  if (sd > 999.5) {
+    int pid = int(sd - 1000. + 0.5); float y0 = 0.; float ty = 0.; vec4 F = vec4(0.); bool hit = false;
+    for (int k = 0; k < 8; k++) { vec4 Fk = texelFetch(uProg, ivec2(k, pid), 0); if (Fk.x <= 0.) break; F = Fk; if (p.y < y0 + Fk.x) { hit = true; break; } y0 += Fk.x; }
+    if (!hit) F = vec4(4., 0., 3., 0.5);
+    if (F.x > 0.) {
+      progK = 1.; ty = F.y; base = y0; fl = F.x; cw = F.z; float ww = cw * F.w;
+      lo = vec2((cw - ww) * 0.5, min(0.9, fl * 0.2)); hi = vec2(cw - lo.x, fl - min(0.75, fl * 0.16)); bars = 1.; sill = 1.; lintel = mtl < 0.5 ? 1. : 0.; arch = 0.; frameC = vec3(0.93, 0.91, 0.86);
+      if (ty < 0.5) { lo = vec2(1.); hi = vec2(1.); sill = 0.; lintel = 0.; }
+      else if (ty < 1.5) { }
+      else if (ty < 2.5) { arch = 1.; lintel = 0.; }
+      else if (ty < 3.5) { lo.y = fl * 0.3; hi.y = fl * 0.82; bars = 2.; lintel = 0.; }
+      else if (ty < 4.5) { arch = 1.; lintel = 0.; frameC = vec3(0.4, 0.29, 0.2); lo.y = fl * 0.12; hi.y = fl * 0.86; }
+      else if (ty < 5.5) { bars = 3.; lintel = 0.; }
+      else { bars = 0.; frameC = vec3(0.22, 0.24, 0.27); frameM = 0.6; sill = 0.; lintel = 0.; lo.y = fl * 0.22; hi.y = fl * 0.78; }
+      if (mtl > 0.5 && mtl < 1.5 || mtl > 4.5) frameC = mix(frameC, vec3(0.24, 0.19, 0.15), 0.85);
+    }
+  }
   if (res > 0.5 && s != 4) lit = uLitRes;
+  if (progK < 0.5 && (s == 0 || s == 7 || s == 1)) { cw *= 0.9 + 0.22 * fh(vec2(sd, 17.)); fl *= 0.93 + 0.14 * fh(vec2(sd, 23.)); vec2 k = vec2(cw / 3.4, fl / 4.2); if (s != 1) { lo.x *= k.x; hi.x *= k.x; } }
   vec2 pp = vec2(p.x, p.y - base);
   vec2 cell = floor(pp / vec2(cw, fl));
   vec2 q = pp - cell * vec2(cw, fl);
   vec2 fw = max(fwidth(pp), vec2(0.002));
+  float isArch = arch > 1.5 ? step(cell.y, 0.5) : arch;
+  if (progK > 0.5) cell.y = 0.;
+  if (isArch > 0.5 && arch > 1.5) { hi.y = 4.1; lintel = 0.; }
   float w = box2(q, lo, hi, fw);
   float fr = clamp(box2(q, lo - 0.1, hi + 0.1, fw) - w, 0., 1.);
-  float hsh = fh(cell + sd * 0.731);
+  if (isArch > 0.5) {
+    float r = (hi.x - lo.x) * 0.5; vec2 ac = vec2((lo.x + hi.x) * 0.5, hi.y - r);
+    float dA = length(q - ac), above = step(ac.y, q.y);
+    w *= mix(1., 1. - smoothstep(r - fw.x, r + fw.x, dA), above);
+    fr = clamp(box2(q, lo - 0.1, hi + 0.1, fw) * mix(1., 1. - smoothstep(r + 0.1 - fw.x, r + 0.1 + fw.x, dA), above) - w, 0., 1.);
+    float ringA = above * (smoothstep(r + 0.1, r + 0.13, dA) - smoothstep(r + 0.45, r + 0.48, dA)) * box2(q, lo - 0.6, hi + 0.6, fw);
+    col = mix(col, s == 8 ? col * 0.78 : vec3(0.8, 0.77, 0.7), ringA * 0.9); facN = mix(facN, vec3(0., 0.3, 1.), ringA * 0.5);
+  }
+  float hsh = fh(cell + vec2(0., base * 0.37) + sd * 0.731);
   // shutters on some houses
   if (s == 3 && fh(vec2(sd, 9.)) < 0.45) { float sh2 = box2(q, vec2(lo.x - 0.62, lo.y), vec2(lo.x - 0.12, hi.y), fw) + box2(q, vec2(hi.x + 0.12, lo.y), vec2(hi.x + 0.62, hi.y), fw); col = mix(col, mix(vec3(0.05, 0.09, 0.07), vec3(0.04, 0.05, 0.08), fh(vec2(sd, 4.))), sh2); facN = mix(facN, vec3(0, 0, 1), sh2); }
   // stone sill below and flat-arch lintel above (Georgian brick)
   if (sill > 0.5) { float sl = box2(q, vec2(lo.x - 0.12, lo.y - 0.16), vec2(hi.x + 0.12, lo.y - 0.02), fw); col = mix(col, vec3(0.78, 0.76, 0.7), sl); facN = mix(facN, normalize(vec3(0., 0.7, 1.)), sl); facRough = mix(facRough, 0.7, sl); }
   if (lintel > 0.5) { float ln = box2(q, vec2(lo.x - 0.16, hi.y + 0.1), vec2(hi.x + 0.16, hi.y + 0.42), fw); col = mix(col, vec3(0.8, 0.77, 0.7), ln * 0.92); facN = mix(facN, vec3(0, 0, 1), ln); }
   float far = smoothstep(0.08, 0.3, max(fw.x / cw, fw.y / fl));
-  if (bars > 0.5) { vec2 mid = (lo + hi) * 0.5; float b = clamp((1. - smoothstep(0.035, 0.035 + fw.x, abs(q.x - mid.x))) + (1. - smoothstep(0.04, 0.04 + fw.y, abs(q.y - mid.y))), 0., 1.) * w * (1. - far); fr = max(fr, b); w -= b; }
+  if (bars > 2.5) { vec2 sz = hi - lo, wq = (q - lo) / sz; float vb = min(abs(wq.x - 0.3333), abs(wq.x - 0.6667)) * sz.x, tb = abs(wq.y - 0.78) * sz.y;
+    float b = clamp((1. - smoothstep(0.09, 0.09 + fw.x, vb)) + (1. - smoothstep(0.05, 0.05 + fw.y, tb)), 0., 1.) * w * (1. - far); fr = max(fr, b); w -= b; }
+  else if (bars > 1.5) { vec2 mid = (lo + hi) * 0.5; float b = clamp((1. - smoothstep(0.05, 0.05 + fw.x, abs(q.x - mid.x))) + (1. - smoothstep(0.05, 0.05 + fw.y, abs(q.y - mid.y))), 0., 1.) * w * (1. - far); fr = max(fr, b); w -= b; }
+  else if (bars > 0.5) { // six-over-six sash: two muntins across, a meeting rail and one bar in each sash
+    vec2 sz = hi - lo, wq = (q - lo) / sz;
+    float vb = min(abs(wq.x - 0.3333), abs(wq.x - 0.6667)) * sz.x, hb = min(abs(wq.y - 0.25), abs(wq.y - 0.75)) * sz.y, mr = abs(wq.y - 0.5) * sz.y;
+    float b = clamp((1. - smoothstep(0.022, 0.022 + fw.x, vb)) + (1. - smoothstep(0.022, 0.022 + fw.y, hb)) + (1. - smoothstep(0.045, 0.045 + fw.y, mr)), 0., 1.) * w * (1. - far);
+    fr = max(fr, b); w -= b; }
   float cov = (hi.x - lo.x) * (hi.y - lo.y) / (cw * fl);
   // frame
   col = mix(col, frameC, fr * (1. - far)); facRough = mix(facRough, frameR, fr); facMetal = mix(facMetal, frameM, fr); facN = mix(facN, vec3(0, 0, 1), fr);
@@ -108,10 +154,22 @@ void facadeColor(inout vec3 col){
   facRough = mix(facRough, mix(facRough, 0.2, cov), far);
   facEmit += far * cov * 0.85 * (uDay * 0.05 * vec3(0.7, 0.68, 0.62) + lit * uGlow * 1.1 * vec3(1.0, 0.82, 0.58));
 }`;
+const FPROG = { list: [], index: new Map(), tex: null };
+function progId(name) { // facade program row for a named building (BSPEC[name].fl)
+  if (!name || !BSPEC[name] || !BSPEC[name].fl) return -1;
+  if (!FPROG.index.has(name)) { FPROG.index.set(name, FPROG.list.length); FPROG.list.push(BSPEC[name].fl); }
+  return FPROG.index.get(name);
+}
+function progTexture() {
+  for (const n in BSPEC) progId(n);
+  const H = Math.max(1, FPROG.list.length), a = new Float32Array(8 * H * 4);
+  FPROG.list.forEach((fl, r) => fl.slice(0, 8).forEach((f, k) => { const o = (r * 8 + k) * 4; a[o] = f[0]; a[o + 1] = f[1]; a[o + 2] = f[2] || 3.4; a[o + 3] = f[3] || 0.45; }));
+  const t = new THREE.DataTexture(a, 8, H, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true; FPROG.tex = t; return t;
+}
 const wallMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0 });
 wallMat.onBeforeCompile = sh => {
   Object.assign(sh.uniforms, { uGlow: FAC.glow, uLitRes: FAC.litRes, uLitOff: FAC.litOff, uLitShop: FAC.litShop, uNight: U.night, uDay: FAC.day, uSnow: U.snow,
-    tBrC: { value: tex('brick_c') }, tBrN: { value: tex('brick_n') }, tStC: { value: tex('stone_c') }, tStN: { value: tex('stone_n') }, tCoC: { value: tex('concrete_c') }, tCoN: { value: tex('concrete_n') } });
+    uProg: { value: progTexture() }, tBrC: { value: tex('brick_c') }, tBrN: { value: tex('brick_n') }, tStC: { value: tex('stone_c') }, tStN: { value: tex('stone_n') }, tCoC: { value: tex('concrete_c') }, tCoN: { value: tex('concrete_n') } });
   sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 fuv; attribute vec3 fac; varying vec2 vF; varying vec3 vFac; varying float vWY; varying vec3 vWN; varying vec3 vWP;')
     .replace('#include <begin_vertex>', '#include <begin_vertex>\n vF = fuv; vFac = fac; vWY = position.y; vWN = normalize(mat3(modelMatrix) * normal); vWP = (modelMatrix * vec4(position, 1.)).xyz;');
   sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + FACADE_GLSL)
@@ -149,6 +207,43 @@ const PAL = {
   roofFlat: ['#7d7f82', '#8c8d8f', '#6d6f72', '#9a9a96'],
   roofSlate: ['#4a4f58', '#535862', '#454a52'],
   roofHouse: ['#5b4a42', '#4d5156', '#6b4337', '#3f4247', '#6e6a64']
+};
+// per-building identity from reference photos: wall colour, window style, wall material, cornice, roof colour, stone plinth height
+const BSPEC = {
+  'Altgeld Hall': { wall: '#a69882', style: 8, mtl: 5, rough: 1, fl: [[1.6, 0], [4.4, 2, 3.0, 0.42], [4.4, 2, 3.0, 0.42], [4.6, 2, 2.6, 0.5], [3, 0]] },
+  'Senior Memorial Chime': { wall: '#a69882', style: 8, mtl: 5, roof: '#a54f2d', rough: 1 },
+  'Foellinger Auditorium': { wall: '#8c3e2b', cornice: 'copper', plinth: 4.0, fl: [[4.0, 3, 4.8, 0.35], [9.8, 4, 4.8, 0.55], [3, 0]] },
+  'Illini Union': { wall: '#8b3c2a', roof: '#4a4e54', fl: [[1.2, 0], [4.2, 1, 3.3, 0.42], [3.9, 1, 3.3, 0.42], [3.9, 1, 3.3, 0.42], [2, 0]] },
+  'English Building': { wall: '#93432f', roof: '#4d5056', fl: [[1.1, 0], [4.4, 1, 3.2, 0.45], [4.2, 1, 3.2, 0.45], [4.2, 1, 3.2, 0.45], [2, 0]] },
+  'Lincoln Hall': { wall: '#8f3e2b', cornice: 'copper', plinth: 1.4, fl: [[1.4, 0], [4.8, 5, 6.2, 0.78], [4.6, 5, 6.2, 0.78], [4.6, 5, 6.2, 0.78], [3, 0]] },
+  'Gregory Hall': { wall: '#96462f', roof: '#4f5257', fl: [[1.2, 0], [4.3, 1, 3.3, 0.45], [4.1, 1, 3.3, 0.45], [4.1, 1, 3.3, 0.45], [2.5, 0]] },
+  'Smith Memorial Hall': { wall: '#9a4930', plinth: 1.6, fl: [[1.6, 0], [5.0, 1, 3.8, 0.5], [5.0, 1, 3.8, 0.5], [3.5, 0]] },
+  'Henry Administration Building': { wall: '#984731', plinth: 8.4, fl: [[1.0, 0], [4.2, 1, 3.4, 0.5], [4.2, 1, 3.4, 0.5], [4.2, 1, 3.4, 0.5], [4.2, 1, 3.4, 0.5], [2, 0]] },
+  'Noyes Laboratory': { wall: '#9a4632', plinth: 1.5, fl: [[1.5, 0], [4.0, 1, 3.0, 0.5], [4.0, 1, 3.0, 0.5], [4.0, 1, 3.0, 0.5], [4.2, 2, 3.0, 0.5], [2, 0]] },
+  'Davenport Hall': { wall: '#9f5036', fl: [[1.2, 0], [4.0, 1, 3.2, 0.48], [3.9, 1, 3.2, 0.48], [3.9, 1, 3.2, 0.48], [2.5, 0]] },
+  'Natural History Building': { wall: '#a04a33', roof: '#4d4f55', plinth: 1.6, fl: [[1.6, 0], [4.0, 1, 3.0, 0.45], [3.9, 1, 3.0, 0.45], [3.9, 1, 3.0, 0.45], [3.9, 2, 3.0, 0.45], [2, 0]] },
+  'Harker Hall': { wall: '#9b6448', style: 8, mtl: 0 },
+  'Main Library': { wall: '#9b4a33', roof: '#4a4d53', plinth: 3.0, fl: [[3.0, 3, 3.6, 0.45], [6.2, 2, 3.6, 0.52], [4.4, 1, 3.6, 0.45], [4.4, 1, 3.6, 0.45], [3.5, 1, 3.6, 0.4], [3, 0]] },
+  'Chemistry Annex': { wall: '#99492f' },
+  'Mumford Hall': { wall: '#9a4a33' },
+  'David Kinley Hall': { wall: '#9c5a42', style: 1 },
+  'Coble Hall': { wall: '#9a4a33' },
+  'Engineering Hall': { wall: '#a4573c', cornice: 'copper' },
+  'Siebel Center for Computer Science': { wall: '#9a563f', style: 9 },
+  'Siebel Center for Design': { wall: '#c9c4bb', style: 2 },
+  'Business Instructional Facility': { wall: '#a5654c', style: 9 },
+  'Electrical and Computer Engineering Building': { wall: '#b06548', style: 1 },
+  'Krannert Center for the Performing Arts': { wall: '#5e3b2f', style: 10, mtl: 0 },
+  'Beckman Institute': { wall: '#cbbda6', style: 9, mtl: 1, roof: '#5f8f80' },
+  'Grainger Engineering Library': { wall: '#9c4f39', style: 7, roof: '#7d8186' },
+  'Psychology Building': { wall: '#c7c2b6', style: 10 },
+  'Digital Computer Laboratory': { wall: '#9a5a44', style: 9 },
+  'National Center for Supercomputing Applications': { wall: '#8fa3ad', style: 2 },
+  'Campus Instructional Facility': { wall: '#9b5d45', style: 9 },
+  'Activities and Recreation Center': { wall: '#9a5841', style: 9 },
+  'Illini Tower': { wall: '#7e5c4a', style: 9 },
+  'Everitt Laboratory': { wall: '#9e5038' },
+  'Talbot Laboratory': { wall: '#a15639' }
 };
 const STONE_BLD = new Set(['Altgeld Hall', 'Senior Memorial Chime', 'Beckman Institute', 'Harker Hall', 'Psychology Building', 'Electrical and Computer Engineering Building']);
 const pick = (arr, h) => arr[Math.floor(h * arr.length) % arr.length];
@@ -238,7 +333,7 @@ function addFlat(ch, rings, y, col) {
   const holes = rings.slice(1).map(h => { const a = []; for (let i = 0; i < h.length / 2; i++) a.push(new THREE.Vector2(h[2 * i], h[2 * i + 1])); return a; });
   let faces; try { faces = THREE.ShapeUtils.triangulateShape(contour, holes); } catch (e) { return; }
   const all = contour.concat(...holes);
-  for (const f of faces) { const a = all[f[0]], b = all[f[1]], c = all[f[2]]; pushTri(ch.rp, ch.rn, ch.rc, col, a.x, y, a.y, b.x, y, b.y, c.x, y, c.y, 0, 1, 0); }
+  for (const f of faces) { const a = all[f[0]], b = all[f[1]], c = all[f[2]]; const mx = (a.x + b.x + c.x) / 3, mz = (a.y + b.y + c.y) / 3; if (!pip(mx, mz, outer) || rings.slice(1).some(h => pip(mx, mz, h))) continue; pushTri(ch.rp, ch.rn, ch.rc, col, a.x, y, a.y, b.x, y, b.y, c.x, y, c.y, 0, 1, 0); }
 }
 function insetRing(r, d) {
   const n = r.length / 2, A = ringArea(r), s = A > 0 ? 1 : -1, out = new Float32Array(r.length);
@@ -321,6 +416,195 @@ function addDome(ring, y, k, color) {
   return r * k;
 }
 
+// ---- LiDAR roof heightfield (scripts/lidar/lidar_massing.py writes roofh.png: 1 m cells, 0.25 m steps, row 0 = north edge)
+const RH = { data: null };
+async function loadRoofH() {
+  const M = D.lidar && D.lidar.roofh; if (!M) return;
+  try {
+    const img = new Image(); img.src = 'roofh.png'; await img.decode();
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0);
+    const px = x.getImageData(0, 0, c.width, c.height).data, a = new Uint8Array(c.width * c.height);
+    for (let i = 0; i < a.length; i++) a[i] = px[i * 4];
+    Object.assign(RH, { data: a, w: c.width, h: c.height, minx: M.minx, miny: M.miny, s: M.scale });
+  } catch (e) { console.warn('roofh', e); }
+}
+function rhAt(x, z) {
+  if (!RH.data) return 0;
+  const gx = x - RH.minx - 0.5, gy = -z - RH.miny - 0.5, i = Math.floor(gx), j = Math.floor(gy), fx = gx - i, fy = gy - j;
+  const at = (ii, jj) => (ii < 0 || jj < 0 || ii >= RH.w || jj >= RH.h) ? 0 : RH.data[(RH.h - 1 - jj) * RH.w + ii];
+  const a = at(i, j), b = at(i + 1, j), c = at(i, j + 1), d = at(i + 1, j + 1);
+  let w = 0, v = 0; const add = (h, k) => { if (h) { v += h * k; w += k; } };
+  add(a, (1 - fx) * (1 - fy)); add(b, fx * (1 - fy)); add(c, (1 - fx) * fy); add(d, fx * fy);
+  return w > 0.05 ? v / w * RH.s : 0;
+}
+function densify(r, maxL) {
+  const n = r.length / 2, o = [];
+  for (let i = 0; i < n; i++) { const j = (i + 1) % n, x1 = r[2 * i], z1 = r[2 * i + 1], x2 = r[2 * j], z2 = r[2 * j + 1], L = Math.hypot(x2 - x1, z2 - z1), k = Math.max(1, Math.ceil(L / maxL)); for (let t = 0; t < k; t++) o.push(x1 + (x2 - x1) * t / k, z1 + (z2 - z1) * t / k); }
+  return new Float32Array(o);
+}
+// walls whose top follows the roof along the outline (gables, hips, dormers); facade UVs continue along each straight facade
+function addWallsVar(ch, ring, y0, topAt, col, style, seed, res, mtl = 0) {
+  const n = ring.length / 2, cw = STYLE_CW[style] || 3.4; let u = 0, prevA = null;
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n, x1 = ring[2 * i], z1 = ring[2 * i + 1], x2 = ring[2 * j], z2 = ring[2 * j + 1];
+    const L = Math.hypot(x2 - x1, z2 - z1); if (L < 0.02) continue;
+    const a = Math.atan2(z2 - z1, x2 - x1); if (prevA === null || Math.abs(Math.atan2(Math.sin(a - prevA), Math.cos(a - prevA))) > 0.15) u = 0; prevA = a;
+    const nx = -(z2 - z1) / L, nz = (x2 - x1) / L, t1 = topAt(x1, z1), t2 = topAt(x2, z2);
+    ch.wp.push(x1, y0, z1, x2, y0, z2, x2, t2, z2, x1, y0, z1, x2, t2, z2, x1, t1, z1);
+    ch.wf.push(u, 0, u + L, 0, u + L, t2 - y0, u, 0, u + L, t2 - y0, u, t1 - y0);
+    for (let k = 0; k < 6; k++) { ch.wn.push(nx, 0, nz); ch.wc.push(col.r, col.g, col.b); ch.wx.push(style, seed, res + 2 * mtl); }
+    u += L;
+  }
+}
+// roof surface straight from the LiDAR heights, triangulated over the (densified) outline and subdivided
+function addHFRoof(ch, rings, hAt, col) {
+  const outer = rings[0], n = outer.length / 2;
+  const contour = []; for (let i = 0; i < n; i++) contour.push(new THREE.Vector2(outer[2 * i], outer[2 * i + 1]));
+  const holes = rings.slice(1).map(h => { const a = []; for (let i = 0; i < h.length / 2; i++) a.push(new THREE.Vector2(h[2 * i], h[2 * i + 1])); return a; });
+  let faces; try { faces = THREE.ShapeUtils.triangulateShape(contour, holes); } catch (e) { return false; }
+  const all = contour.concat(...holes); const MAXE = Q.post ? 2.8 : 4.5; let budget = 4000, kept = 0;
+  const inside = (x, z) => pip(x, z, outer) && !rings.slice(1).some(h => pip(x, z, h));
+  const tri = (a, b, c, depth) => {
+    const lab = Math.hypot(a[0] - b[0], a[1] - b[1]), lbc = Math.hypot(b[0] - c[0], b[1] - c[1]), lca = Math.hypot(c[0] - a[0], c[1] - a[1]), L = Math.max(lab, lbc, lca);
+    if (L > MAXE && depth < 9 && budget > 0) { budget--;
+      if (L === lab) { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; tri(a, m, c, depth + 1); tri(m, b, c, depth + 1); }
+      else if (L === lbc) { const m = [(b[0] + c[0]) / 2, (b[1] + c[1]) / 2]; tri(a, b, m, depth + 1); tri(a, m, c, depth + 1); }
+      else { const m = [(c[0] + a[0]) / 2, (c[1] + a[1]) / 2]; tri(a, b, m, depth + 1); tri(m, b, c, depth + 1); }
+      return; }
+    pushTri(ch.rp, ch.rn, ch.rc, col, a[0], hAt(a[0], a[1]), a[1], b[0], hAt(b[0], b[1]), b[1], c[0], hAt(c[0], c[1]), c[1], 0, 1, 0);
+  };
+  for (const f of faces) { const A = all[f[0]], B = all[f[1]], C = all[f[2]]; if (!inside((A.x + B.x + C.x) / 3, (A.y + B.y + C.y) / 3)) continue; kept++; tri([A.x, A.y], [B.x, B.y], [C.x, C.y], 0); }
+  return kept > 0;
+}
+// ---- LiDAR massing: each roof segment becomes a wing with its own height and roof (see scripts/lidar/lidar_massing.py)
+// pitched roof over any polygon: triangulate, subdivide, lift each vertex by its distance to the outline (a hip roof that never self-intersects)
+function addDistRoof(ch, rings, y, rh, slope, col) {
+  const outer = rings[0], n = outer.length / 2;
+  const contour = []; for (let i = 0; i < n; i++) contour.push(new THREE.Vector2(outer[2 * i], outer[2 * i + 1]));
+  const holes = rings.slice(1).map(h => { const a = []; for (let i = 0; i < h.length / 2; i++) a.push(new THREE.Vector2(h[2 * i], h[2 * i + 1])); return a; });
+  let faces; try { faces = THREE.ShapeUtils.triangulateShape(contour, holes); } catch (e) { return false; }
+  if (!faces.length) return false;
+  const all = contour.concat(...holes);
+  const E = []; for (const r of rings) { const m = r.length / 2; for (let i = 0; i < m; i++) { const j = (i + 1) % m; E.push(r[2 * i], r[2 * i + 1], r[2 * j], r[2 * j + 1]); } }
+  const hAt = (x, z) => { let d = 1e9; for (let k = 0; k < E.length; k += 4) d = Math.min(d, segDist(x, z, E[k], E[k + 1], E[k + 2], E[k + 3])[0]); return y + Math.min(d * slope, rh); };
+  const MAXE = 2.2; let budget = 6000;
+  const tri = (a, b, c, depth) => {
+    const lab = Math.hypot(a[0] - b[0], a[1] - b[1]), lbc = Math.hypot(b[0] - c[0], b[1] - c[1]), lca = Math.hypot(c[0] - a[0], c[1] - a[1]);
+    const L = Math.max(lab, lbc, lca);
+    if (L > MAXE && depth < 7 && budget > 0) {
+      budget--;
+      if (L === lab) { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; tri(a, m, c, depth + 1); tri(m, b, c, depth + 1); }
+      else if (L === lbc) { const m = [(b[0] + c[0]) / 2, (b[1] + c[1]) / 2]; tri(a, b, m, depth + 1); tri(a, m, c, depth + 1); }
+      else { const m = [(c[0] + a[0]) / 2, (c[1] + a[1]) / 2]; tri(a, b, m, depth + 1); tri(m, b, c, depth + 1); }
+      return;
+    }
+    pushTri(ch.rp, ch.rn, ch.rc, col, a[0], hAt(a[0], a[1]), a[1], b[0], hAt(b[0], b[1]), b[1], c[0], hAt(c[0], c[1]), c[1], 0, 1, 0);
+  };
+  const inside = (x, z) => pip(x, z, outer) && !rings.slice(1).some(h => pip(x, z, h));
+  let kept = 0;
+  for (const f of faces) { const A = all[f[0]], B = all[f[1]], C = all[f[2]]; if (!inside((A.x + B.x + C.x) / 3, (A.y + B.y + C.y) / 3)) continue; kept++; tri([A.x, A.y], [B.x, B.y], [C.x, C.y], 0); }
+  return kept > 0;
+}
+function roofColLM(hex, fallback) {
+  if (!hex) return fallback;
+  const c = COL(hex); const l = c.r * 0.3 + c.g * 0.59 + c.b * 0.11;
+  // aerial colours carry blue haze and sunlight: desaturate (less so for clearly coloured roofs: copper, red tile) and darken
+  const mx = Math.max(c.r, c.g, c.b), mn = Math.min(c.r, c.g, c.b), chroma = (mx - mn) / Math.max(mx, 1e-3);
+  const copper = c.g > c.r * 1.12 && c.g >= c.b * 0.95, tile = c.r > c.g * 1.25 && c.r > c.b * 1.3;
+  const keep = copper || tile ? 0.85 : 0.3 * (1 - clamp((0.25 - chroma) * 3, 0, 1)) + 0.15;
+  c.setRGB(lerp(l, c.r, keep), lerp(l, c.g, keep), lerp(l, c.b * 0.9, keep));
+  return c.multiplyScalar(clamp(0.62 / Math.max(0.05, Math.sqrt(l) * 1.5), 0.45, 0.95));
+}
+function massBuilding(ch, B, LMb, o) {
+  const { mh, wallCol, style, seed, res, mtl } = o;
+  const SP = o.SP || {};
+  const trim = COL(SP.cornice === 'copper' ? '#5b8e7e' : o.lime ? '#efe9dc' : '#e6dfcf');
+  const georgian = (style === 0 || style === 7) && (o.isBrick || o.lime || mtl === 0);
+  let maxTop = 0, maxEave = 0;
+  for (const p of LMb[0]) {
+    const pr = p[0].map(dec), outer = pr[0];
+    const eave = Math.max(mh + 2.6, p[1] / 10), top = Math.max(eave, p[2] / 10), typ = p[3];
+    const ar = Math.abs(ringArea(outer)); if (ar < 8) continue;
+    const isFlat = typ === 0 || top - eave < 1.2;
+    const rc = SP.roof && !isFlat ? COL(SP.roof) : roofColLM(p[5], COL(isFlat ? pick(PAL.roofFlat, hash(o.bi * 3)) : pick(PAL.roofSlate, hash(o.bi * 5))));
+    const par = isFlat && eave - mh > 4 && ar > 50 && o.type !== 'house' ? (style === 0 ? 0.9 : style === 5 ? 1.1 : 0.7) : 0;
+    if (typ === 5 && RH.data) { // measured roof surface
+      const dr = pr.map(r => densify(r, Q.post ? 2.6 : 4));
+      const edgeKey = new Set(); for (const r of dr) for (let i = 0; i < r.length; i += 2) edgeKey.add(Math.round(r[i] * 50) + ',' + Math.round(r[i + 1] * 50));
+      // outline points stay at the eave unless the laser saw a gable there; interior points follow the measured surface
+      const hEdge = (x, z) => { const v = rhAt(x, z); return v > eave + 1.6 ? Math.min(v, top) : eave; };
+      const hAt = (x, z) => edgeKey.has(Math.round(x * 50) + ',' + Math.round(z * 50)) ? hEdge(x, z) : clamp(rhAt(x, z) || eave, eave, top);
+      dr.forEach(r => addWallsVar(ch, r, mh, hEdge, wallCol, style, seed, res, mtl));
+      if (!addHFRoof(ch, dr, hAt, rc)) addFlat(ch, pr, eave, rc);
+      if (georgian && eave - mh > 6 && ar > 100) addBand(ch, outer, eave - 0.55, eave + 0.12, 0.32, trim);
+      maxTop = Math.max(maxTop, top); maxEave = Math.max(maxEave, eave);
+      continue;
+    }
+    pr.forEach(r => addWalls(ch, r, mh, eave + par, wallCol, style, seed, res, mtl));
+    if (isFlat) { addFlat(ch, pr, eave, rc); if (par) addParapet(ch, outer, eave, par, wallCol, COL(mtl === 0 || mtl === 1 ? '#d9d2c2' : '#9a9c9e')); }
+    else if (typ === 3) { addFlat(ch, pr, eave, rc); const r = Math.sqrt(ar / Math.PI); addDome(outer, eave, clamp((top - eave) / r, 0.2, 1), '#' + rc.getHexString()); }
+    else {
+      const rh = clamp(top - eave, 1.2, 14), ob = obb(outer), rect = ar / (4 * ob.a * ob.b);
+      if (rect > 0.82 && pr.length === 1) { addPitched(ch, ob, eave, typ === 2 ? 'gabled' : 'hipped', rc, wallCol, Math.min(rh, ob.b * 1.6)); if (georgian && rh > 2.5) addDormers(ch, ob, eave, Math.min(rh, ob.b * 1.6), rc, typ === 2); }
+      else if (!addDistRoof(ch, pr, eave, rh, clamp(rh / Math.max(2, Math.min(ob.b, 9)), 0.45, 1.3), rc)) addFlat(ch, pr, eave, rc);
+    }
+    if (georgian && eave - mh > 6 && ar > 100) addBand(ch, outer, eave - 0.55 + par, eave + 0.12 + par, 0.32, trim);
+    maxTop = Math.max(maxTop, top); maxEave = Math.max(maxEave, eave);
+  }
+  if (SP.plinth) addBand(ch, B.rings[0], 0, SP.plinth, 0.06, COL('#d8d1c1'));
+  else if (georgian && mh < 0.5) addBand(ch, B.rings[0], 0, 1.0, 0.14, COL('#b9ae99'));
+  if (georgian && maxEave - mh > 9) addBand(ch, B.rings[0], 4.35, 4.6, 0.07, COL('#d4ccbb'));
+  // chimneys and rooftop plant found in the LiDAR (colour from the aerial photo decides which is which)
+  for (const f of LMb[1]) {
+    const x = f[0], z = -f[1], c = COL(f[6]), brickish = (c.r > c.g * 1.18 && c.r > c.b * 1.25) || (f[4] - f[5] > 3.2 && f[2] <= 3 && f[3] <= 3);
+    let base = 0; for (const p of LMb[0]) { const r = dec(p[0][0]); if (pip(x, z, r)) base = Math.max(base, p[1] / 10); }
+    if (!base) continue;
+    const w = clamp(f[2], 1, 5), d = clamp(f[3], 1, 5), y0 = Math.min(base, f[5] - 0.5), y1 = f[4];
+    if (y1 - y0 < 0.8) continue;
+    if (brickish) { const g = box(Math.min(w, 2.2), y1 - y0 + 0.5, Math.min(d, 1.4), x, (y0 + y1) / 2 + 0.25, z, '#8d4a36'); B.fx = (B.fx || 0) + 1; boxesTo(ch, g, COL('#8d4a36')); boxesTo(ch, box(Math.min(w, 2.2) + 0.2, 0.18, Math.min(d, 1.4) + 0.2, x, y1 + 0.55, z, '#cfc8b8'), COL('#cfc8b8')); }
+    else boxesTo(ch, box(w * 0.9, y1 - y0, d * 0.9, x, (y0 + y1) / 2, z, '#a3a6a8'), COL(c.getHexString ? '#' + c.getHexString() : '#a3a6a8').lerp(COL('#a3a6a8'), 0.5));
+  }
+  B.roofTop = Math.max(maxTop, B.mh + 3); B.wallTop = Math.max(B.wallTop || 0, maxEave);
+}
+// append a BufferGeometry (non-indexed or indexed) to the chunk's roof arrays with one colour
+function boxesTo(ch, g, col) {
+  const n = g.index ? g.toNonIndexed() : g; const p = n.attributes.position.array, nr = n.attributes.normal.array;
+  for (let i = 0; i < p.length; i += 9) pushTri(ch.rp, ch.rn, ch.rc, col, p[i], p[i + 1], p[i + 2], p[i + 3], p[i + 4], p[i + 5], p[i + 6], p[i + 7], p[i + 8], nr[i], nr[i + 1], nr[i + 2]);
+}
+// dormers along the long slopes of a pitched roof: a gabled box with a window, set back from the eave
+function addDormers(ch, o, y0, rh, roofCol, gabled) {
+  const { cx, cz, ux, uz, vx, vz, a, b } = o; const slope = rh / b;
+  const usable = gabled ? a - 2 : a - b - 1; if (usable < 3) return;
+  const n = Math.max(1, Math.floor(usable * 2 / 5.2)), step = usable * 2 / n;
+  const dw = 1.5, dh = 1.9, set = 0.9;
+  const face = COL('#ebe6da'), cheek = COL('#d9d3c6');
+  for (const s of [-1, 1]) for (let k = 0; k < n; k++) {
+    const p = -usable + step * (k + 0.5), q = s * (b - set), yb = y0 + set * slope;
+    const ox = cx + ux * p + vx * q, oz = cz + uz * p + vz * q; // front centre at the base
+    const L = [ox - ux * dw / 2, oz - uz * dw / 2], R = [ox + ux * dw / 2, oz + uz * dw / 2];
+    const back = 2.6, bx = -vx * s * back, bz = -vz * s * back;
+    // front face with one window (style 0 window cell mapped onto the face)
+    const P = [L[0], yb, L[1]], Q = [R[0], yb, R[1]], Q2 = [R[0], yb + dh, R[1]], P2 = [L[0], yb + dh, L[1]];
+    const nx = vx * s, nz = vz * s;
+    pushWallFace(ch, P, Q, Q2, P2, face, [nx, 0, nz], [0.85, 0.75], [2.55, 3.6]);
+    // cheeks (sides) back into the roof
+    for (const [A, sgn] of [[L, -1], [R, 1]]) { const A2 = [A[0] + bx, A[1] + bz]; pushTri(ch.rp, ch.rn, ch.rc, cheek, A[0], yb, A[1], A2[0], yb + dh, A2[1], A[0], yb + dh, A[1], ux * sgn, 0, uz * sgn); pushTri(ch.rp, ch.rn, ch.rc, cheek, A[0], yb, A[1], A2[0], yb, A2[1], A2[0], yb + dh, A2[1], ux * sgn, 0, uz * sgn); }
+    // little gable roof
+    const ry = yb + dh + 0.7, F = [ox, ry, oz], Bk = [ox + bx, ry, oz + bz];
+    const Lb = [L[0] + bx, yb + dh, L[1] + bz], Rb = [R[0] + bx, yb + dh, R[1] + bz];
+    pushTri(ch.rp, ch.rn, ch.rc, roofCol, L[0] - ux * 0.12, yb + dh - 0.08, L[1] - uz * 0.12, ...F, ...Bk, -ux, 1, -uz); pushTri(ch.rp, ch.rn, ch.rc, roofCol, L[0] - ux * 0.12, yb + dh - 0.08, L[1] - uz * 0.12, ...Bk, ...Lb, -ux, 1, -uz);
+    pushTri(ch.rp, ch.rn, ch.rc, roofCol, R[0] + ux * 0.12, yb + dh - 0.08, R[1] + uz * 0.12, ...Bk, ...F, ux, 1, uz); pushTri(ch.rp, ch.rn, ch.rc, roofCol, R[0] + ux * 0.12, yb + dh - 0.08, R[1] + uz * 0.12, ...Rb, ...Bk, ux, 1, uz);
+    pushTri(ch.rp, ch.rn, ch.rc, face, L[0], yb + dh, L[1], R[0], yb + dh, R[1], ...F, nx, 0, nz);
+  }
+}
+// a wall quad that carries facade UVs so the window shader draws a window on it
+function pushWallFace(ch, A, B2, C, Dd, col, n, uv0, uv1) {
+  const ex = B2[0] - A[0], ey = B2[1] - A[1], ez = B2[2] - A[2], fx = C[0] - A[0], fy = C[1] - A[1], fz = C[2] - A[2];
+  const flip = (ey * fz - ez * fy) * n[0] + (ez * fx - ex * fz) * n[1] + (ex * fy - ey * fx) * n[2] < 0;
+  const ua = [uv0[0], uv0[1]], ub = [uv1[0], uv0[1]], uc = [uv1[0], uv1[1]], ud = [uv0[0], uv1[1]];
+  const P = flip ? [A, C, B2, A, Dd, C] : [A, B2, C, A, C, Dd], UV = flip ? [ua, uc, ub, ua, ud, uc] : [ua, ub, uc, ua, uc, ud];
+  for (let i = 0; i < 6; i++) { ch.wp.push(...P[i]); ch.wn.push(...n); ch.wc.push(col.r, col.g, col.b); ch.wf.push(...UV[i]); ch.wx.push(0, 7, 1 + 2 * 4); }
+}
 function buildBuildings() {
   const bt = D.btypes, roofs = D.roofs;
   const segs = [];
@@ -341,7 +625,9 @@ function buildBuildings() {
     if (L && name !== 'State Farm Center' && name !== 'Foellinger Auditorium') {
       let hasParts = false; if (!part) for (const [px, pz] of partC) if (pip(px, pz, outer)) { hasParts = true; break; }
       const lt = (part || !hasParts ? L[0] : L[3]) / 10;
-      if (lt > 2.4 && lt < 140) { h = lt; if (mh > h - 2.5) mh = Math.max(0, h - 3); W.lidarUsed++; }
+      const pitchedTag = hasRoofTag && (roof === 'hipped' || roof === 'gabled');
+      if (pitchedTag && part && lt > h + 2 && h > mh + 3) { lidarEave = h; h = lt; W.lidarUsed++; }
+      else if (lt > 2.4 && lt < 140) { h = lt; if (mh > h - 2.5) mh = Math.max(0, h - 3); W.lidarUsed++; }
       if (L[2] && !hasRoofTag && area < 900 && (type === 'house' || type === 'garage' || type === 'apartments' || type === 'yes' || type === 'detached')) lidarEave = clamp(L[1] / 10, mh + 2.2, h - 1);
     }
     const stadiumPart = !name && inStadium(cx, cz); if (stadiumPart) hide = true;
@@ -350,7 +636,10 @@ function buildBuildings() {
     // ---- colours
     let wc;
     const ct = parseCol(colTag);
-    if (name && NAMED_BLD[name]) wc = NAMED_BLD[name];
+    const SP = (name && BSPEC[name]) || {};
+    const LMb0 = D.lm && D.lm[bi];
+    if (SP.wall) wc = SP.wall;
+    else if (name && NAMED_BLD[name]) wc = NAMED_BLD[name];
     else if (ct) wc = ct;
     else if (mat === 1) wc = pick(PAL.brick, hsh);
     else if (mat === 2) wc = pick(PAL.glass, hsh);
@@ -387,6 +676,7 @@ function buildBuildings() {
       if (lidarEave && roofKind === 'flat' && rings.length === 1) { o = o || obb(outer); roofKind = area / (4 * o.a * o.b) > 0.75 ? 'gabled' : 'mansard'; }
     }
     let ridge = 0;
+    if (roofKind === 'mansard' && lidarEave && part) { roofKind = 'distroof'; wallTop = lidarEave; }
     if (roofKind === 'gabled' || roofKind === 'hipped') { if (o) { if (lidarEave) { wallTop = lidarEave; ridge = clamp(h - lidarEave, 1.2, 9); } else { const rh = clamp(o.b * 0.6, 1.2, 7); wallTop = Math.max(mh + 2.4, h - (type === 'house' ? rh * 0.6 : 0)); } } else roofKind = 'flat'; }
     if (roofKind === 'pyramid') { const rh = Math.min((h - mh) * 0.35, Math.sqrt(area) * 0.9); wallTop = h - rh; }
     if (roofKind === 'mansard') wallTop = Math.max(mh + 2.4, h - 1.8);
@@ -407,26 +697,39 @@ function buildBuildings() {
       else if (type === 'yes' && h < 7.5) style = 3;
       else style = 0;
       if (name === 'State Farm Center') style = 5;
+      if (SP.style != null) style = SP.style;
+      else if (LMb0 && style === 0 && !LMb0[0].some(p => p[3] === 5) && (type === 'university' || type === 'public' || type === 'school' || type === 'college' || type === 'yes' || type === 'office')) {
+        // flat-roofed academic buildings away from the historic core are mostly post-war: modern brick, ribbon windows or concrete
+        const dq = Math.hypot(cx, cz - 40), u = hash(bi * 41 + 3);
+        if (dq > 330) style = u < 0.5 ? 9 : u < 0.75 ? 1 : u < 0.88 ? 10 : 0;
+      }
       B.style = style;
       const lum = _bc.r * 0.3 + _bc.g * 0.59 + _bc.b * 0.11;
-      const mtl = isBrick ? 0 : (PAL.lime.includes(wc) || STONE_BLD.has(name)) ? 1 : (style === 3 || type === 'house') ? 3 : (isModern || isGlass || style === 1 || style === 2 || style === 5) ? 2 : lum > 0.3 ? 4 : 0;
+      const mtl = SP.mtl != null ? SP.mtl : style === 10 ? 2 : isBrick ? 0 : (PAL.lime.includes(wc) || STONE_BLD.has(name)) ? 1 : (style === 3 || type === 'house') ? 3 : (isModern || isGlass || style === 1 || style === 2 || style === 5) ? 2 : lum > 0.3 ? 4 : 0;
+      const LMb = D.lm && D.lm[bi];
+      if (LMb && !special && !part && name !== 'Foellinger Auditorium') {
+        massBuilding(ch, B, LMb, { mh, wallCol, style, seed: progId(name) >= 0 ? 1000 + progId(name) : Math.floor(hash(bi * 13) * 997), res, mtl, isBrick, lime: PAL.lime.includes(wc), type, bi, area, SP });
+        if (mh < 1 && type !== 'roof') rings.forEach(r => addContact(r));
+      } else {
       const parapet = (roofKind === 'flat' || roofKind === 'dome') && !part && type !== 'house' && type !== 'roof' && wallTop - mh > 4 && area > 60 ? (style === 0 ? 0.9 : style === 5 ? 1.1 : 0.7) : 0;
-      rings.forEach((r) => addWalls(ch, r, mh, wallTop + parapet, wallCol, style, Math.floor(hash(bi * 13) * 997), res, mtl));
+      rings.forEach((r) => addWalls(ch, r, mh, wallTop + parapet, wallCol, style, progId(name) >= 0 ? 1000 + progId(name) : Math.floor(hash(bi * 13) * 997), res, mtl));
       if (parapet) addParapet(ch, outer, wallTop, parapet, wallCol, COL(mtl === 0 || mtl === 1 ? '#d9d2c2' : '#9a9c9e'));
       // Georgian trim on brick/stone academic buildings: limestone cornice + base course
-      if (style === 0 && (isBrick || PAL.lime.includes(wc)) && wallTop - mh > 6 && !part && area > 120) {
-        const trim = COL(PAL.lime.includes(wc) ? '#efe9dc' : '#e6dfcf');
+      if (SP.plinth && mh < 0.5) addBand(ch, outer, 0, SP.plinth, 0.06, COL('#d8d1c1'));
+      if ((style === 0 || style === 7 || style === 11) && (isBrick || PAL.lime.includes(wc) || mtl === 0) && wallTop - mh > 6 && (!part || mh < 1) && area > 120) {
+        const trim = COL(SP.cornice === 'copper' ? '#5b8e7e' : PAL.lime.includes(wc) ? '#efe9dc' : '#e6dfcf');
         addBand(ch, outer, wallTop - 0.55 + parapet, wallTop + 0.12 + parapet, 0.32, trim);
         if (mh < 0.5) addBand(ch, outer, 0, 1.0, 0.14, COL('#b9ae99'));
       }
       if (!part && mh < 1 && type !== 'roof') rings.forEach(r => addContact(r));
       const flatRoofC = COL(pick(PAL.roofFlat, hash(bi * 3)));
-      const pitchedC = COL(type === 'house' || type === 'garage' || type === 'apartments' ? pick(PAL.roofHouse, hash(bi * 5)) : pick(PAL.roofSlate, hash(bi * 5)));
+      const pitchedC = SP.roof ? COL(SP.roof) : COL(type === 'house' || type === 'garage' || type === 'apartments' ? pick(PAL.roofHouse, hash(bi * 5)) : pick(PAL.roofSlate, hash(bi * 5)));
       let ok = true;
-      if (roofKind === 'gabled' || roofKind === 'hipped') { B.roofTop = wallTop + addPitched(ch, o, wallTop, roofKind, pitchedC, wallCol, ridge); }
+      if (roofKind === 'gabled' || roofKind === 'hipped') { const rh = addPitched(ch, o, wallTop, roofKind, pitchedC, wallCol, ridge); B.roofTop = wallTop + rh; if ((style === 0 || style === 7) && rh > 3 && (isBrick || mtl === 0)) addDormers(ch, o, wallTop, rh, pitchedC, roofKind === 'gabled'); }
       else if (roofKind === 'pyramid') { addPyramid(ch, outer, wallTop, h - wallTop, pitchedC); B.roofTop = h; }
+      else if (roofKind === 'distroof') { if (!addDistRoof(ch, rings, wallTop, h - wallTop, 0.9, pitchedC)) addFlat(ch, rings, wallTop, pitchedC); B.roofTop = h; }
       else if (roofKind === 'mansard') { ok = addMansard(ch, outer, wallTop, 1.8, Math.min(2.2, Math.sqrt(area) * 0.12), pitchedC); if (ok) { if (rings.length > 1) { /* holes: cover with flat */ } } else { addFlat(ch, rings, wallTop, flatRoofC); } B.roofTop = wallTop + 1.8; }
-      else if (roofKind === 'dome') { addFlat(ch, rings, wallTop, flatRoofC); B.roofTop = wallTop + addDome(outer, wallTop, special === 'sfc' ? 0.45 : name === 'Foellinger Auditorium' ? 0.45 : 0.7, special === 'sfc' ? '#d9d6ce' : '#9fae9c'); }
+      else if (roofKind === 'dome') { addFlat(ch, rings, wallTop, flatRoofC); B.roofTop = name === 'Foellinger Auditorium' ? 27 : wallTop + addDome(outer, wallTop, special === 'sfc' ? 0.45 : 0.7, special === 'sfc' ? '#d9d6ce' : '#9fae9c'); }
       else if (roofKind === 'barrel') { B.roofTop = wallTop + addBarrel(ch, o, wallTop, pitchedC, wallCol); }
       else {
         addFlat(ch, rings, wallTop, flatRoofC); B.roofTop = wallTop;
@@ -444,6 +747,7 @@ function buildBuildings() {
             k++;
           }
         }
+      }
       }
     }
     // collision segments: outlines only, ground-touching

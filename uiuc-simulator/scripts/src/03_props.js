@@ -160,23 +160,7 @@ function buildLandmarks() {
     const B = LM.tower.B, o = obb(B.rings[0]);
     if (o) { const y = B.wallTop - 3.2; const g = []; for (const [sx, sz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = o.ux * sx + o.vx * sz, nz = o.uz * sx + o.vz * sz; const d = (sx ? o.a : o.b) + 0.03; for (const off of [-0.9, 0.9]) { const tx2 = -nz, tz2 = nx; const bg = new THREE.BoxGeometry(0.8, 3.2, 0.1); bg.rotateY(Math.atan2(nx, nz)); bg.translate(o.cx + nx * d + tx2 * off, y, o.cz + nz * d + tz2 * off); bg.userData.color = COL('#1d1a18'); g.push(bg); } } const sm = new THREE.Mesh(mergeGeoms(g, true), new THREE.MeshLambertMaterial({ vertexColors: true })); scene.add(sm); LM.tower.slots = sm; }
   }
-  // ---- Illini Union cupola
-  const un = (W.landmarks['Illini Union'] || []).filter(b => b.part).sort((a, b) => b.area - a.area)[0] || (W.landmarks['Illini Union'] || [])[0];
-  if (un) {
-    const y = (un.roofTop || un.h) - 0.6, o = obb(un.rings[0]);
-    const cx = o ? o.cx : un.cx, cz = o ? o.cz : un.cz;
-    const g = mergeGeoms([box(4.2, 1.2, 4.2, 0, 0.6, 0, '#f1ede4'), cyl(1.6, 1.8, 3.4, 8, 0, 2.9, 0, '#f4f1ea'), cyl(1.9, 1.9, 0.35, 8, 0, 4.7, 0, '#e6e1d6'), G(new THREE.SphereGeometry(1.5, 12, 6, 0, TAU, 0, Math.PI / 2), 0, 4.85, 0, '#a7b9ab'), cyl(0.06, 0.12, 2.6, 6, 0, 7.3, 0, '#c9b37a')], true);
-    const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true })); m.position.set(cx, y, cz); m.castShadow = true; scene.add(m);
-    // clock faces
-    LM.union = { x: un.cx, z: un.cz };
-  }
-  // ---- classical porticos at both ends of the Main Quad
-  const quadA = W.areas.find(a => a.name === 'Main Quad');
-  LM.portico = [];
-  if (quadA) {
-    const [qx, qz] = ringCentroid(quadA.rings[0]);
-    for (const [nm, o] of [['Foellinger Auditorium', { cols: 6, maxW: 20 }], ['Illini Union', { cols: 6, maxW: 22, h: 10.5 }]]) { const b = (W.landmarks[nm] || []).find(b => !b.part); try { LM.portico.push(nm + ':' + (b ? addPortico(b, qx, qz, o) : 'nobuilding')); } catch (e) { LM.portico.push(nm + ':ERR ' + e.message); } }
-  }
+  LM.union = (() => { const u = (W.landmarks['Illini Union'] || [])[0]; return u ? { x: u.cx, z: u.cz } : null; })();
   // ---- Memorial Stadium (stands + colonnades around Zuppke Field)
   const zf = W.areas.find(a => a.name === 'Zuppke Field');
   if (zf) buildStadium(zf.rings[0]);

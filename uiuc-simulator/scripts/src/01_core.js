@@ -249,7 +249,7 @@ function pbrMat(mat, snow = 0) {
 // ---------------------------------------------------------------- sky: Preetham daylight (from three.js Sky) + procedural cloud deck + night glow
 const SKYU = {
   sunPosition: { value: V3(0, 1, 0) }, up: { value: V3(0, 1, 0) }, turbidity: { value: 2.5 }, rayleigh: { value: 1.2 }, mieCoefficient: { value: 0.005 }, mieDirectionalG: { value: 0.8 },
-  uGain: { value: 1 }, uCloud: { value: 0.2 }, uWind: { value: new THREE.Vector2() }, uNight: { value: 0 }, uGround: { value: COL('#7d7a5e') }, uSunCol: { value: COL('#fff') }, uAmb: { value: COL('#9ab') }, uOvercast: { value: COL('#888') }
+  uGain: { value: 1 }, uCloud: { value: 0.2 }, uWind: { value: new THREE.Vector2() }, uNight: { value: 0 }, uGround: { value: COL('#7d7a5e') }, uSunCol: { value: COL('#fff') }, uAmb: { value: COL('#9ab') }, uOvercast: { value: COL('#888') }, uFogCol: { value: COL('#bcd') }
 };
 const SKY_VS = `uniform vec3 sunPosition; uniform float rayleigh, turbidity, mieCoefficient; uniform vec3 up;
 varying vec3 vWorldPosition, vSunDirection, vBetaR, vBetaM; varying float vSunfade, vSunE;
@@ -268,7 +268,7 @@ void main(){
   vBetaR = totalRayleigh * rayleighCoefficient; vBetaM = totalMie(turbidity) * mieCoefficient;
 }`;
 const SKY_FS = `varying vec3 vWorldPosition, vSunDirection, vBetaR, vBetaM; varying float vSunfade, vSunE;
-uniform float mieDirectionalG, uGain, uCloud, uNight; uniform vec3 up, uGround, uSunCol, uAmb, uOvercast; uniform vec2 uWind;
+uniform float mieDirectionalG, uGain, uCloud, uNight; uniform vec3 up, uGround, uSunCol, uAmb, uOvercast, uFogCol; uniform vec2 uWind;
 const float pi = 3.141592653589793238462643383279502884197169;
 const float rayleighZenithLength = 8.4E3; const float mieZenithLength = 1.25E3;
 const float sunAngularDiameterCos = 0.99995;
@@ -314,13 +314,13 @@ void main(){
     col = mix(col, cc, cov * 0.96);
   }
   // below the horizon: ground bounce colour (matters for reflections and the environment light)
-  col = mix(col, uGround, smoothstep(0.0, -0.08, dir.y));
+  col = mix(col, BELOW, smoothstep(0.0, -0.08, dir.y));
   gl_FragColor = vec4(col, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
 function skyMaterial(disk) {
-  return new THREE.ShaderMaterial({ uniforms: SKYU, vertexShader: SKY_VS, fragmentShader: SKY_FS, side: THREE.BackSide, depthWrite: false, fog: false, defines: { DISK: disk ? '1.0' : '0.0', OCT: String(Q.oct) } });
+  return new THREE.ShaderMaterial({ uniforms: SKYU, vertexShader: SKY_VS, fragmentShader: SKY_FS, side: THREE.BackSide, depthWrite: false, fog: false, defines: { DISK: disk ? '1.0' : '0.0', OCT: String(Q.oct), BELOW: disk ? 'uFogCol' : 'uGround' } });
 }
 const sky = (() => {
   const g = new THREE.SphereGeometry(1, 48, 24);
@@ -463,6 +463,7 @@ function updateEnv(dt, center) {
   const fogBase = 1.25 / Q.dd;
   scene.fog.density = fogBase * (1 + cl * 0.6 + ENV.rain * 1.3 + ENV.snowfall * 2.0) + ENV.fog * 0.0065;
   scene.fog.color.copy(sky.fog).lerp(grey.clone().multiplyScalar(0.06 + day * 0.5), ENV.fog * 0.5);
+  SKYU.uFogCol.value.copy(scene.fog.color);
   // lights
   const lightDir = e > -4 ? ENV.sunDir : md;
   sun.intensity = sunI; sun.color.copy(sunCol);
