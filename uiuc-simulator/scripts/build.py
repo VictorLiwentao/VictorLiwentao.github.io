@@ -1,5 +1,5 @@
 """Assemble index.html from scripts/src: template.html + style.css + the JS modules in name order.
-Run from the illinois-simulator folder: python3 scripts/build.py"""
+Run from the uiuc-simulator folder: python3 scripts/build.py"""
 import os
 here = os.path.dirname(os.path.abspath(__file__))
 src = os.path.join(here, 'src')

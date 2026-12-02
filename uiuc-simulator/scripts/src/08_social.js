@@ -212,7 +212,7 @@ const DAILY = {
 async function savePhoto() {
   const dl = CAP.downloads;
   if (!dl) { if (IN_CLAUDE) return; const a = document.createElement('a'); a.href = $('#modal img') ? $('#modal img').src : canvas.toDataURL('image/jpeg', 0.92); a.download = 'illinois-sim.jpg'; document.body.appendChild(a); a.click(); a.remove(); return; }
-  const blob = await new Promise(r => { renderer.render(scene, camera); canvas.toBlob(r, 'image/jpeg', 0.92); }); if (!blob) return;
+  const blob = await new Promise(r => { renderFrame(); canvas.toBlob(r, 'image/jpeg', 0.92); }); if (!blob) return;
   const n = new Date(); const fn = `illinois-sim-${n.getFullYear()}${String(n.getMonth() + 1).padStart(2, '0')}${String(n.getDate()).padStart(2, '0')}-${String(n.getHours()).padStart(2, '0')}${String(n.getMinutes()).padStart(2, '0')}.jpg`;
   try { await dl.save({ filename: fn, data: blob }); UI.toast('Photo saved', fn); } catch (e) { if (e && e.code !== 'declined') UI.toast('Couldn’t save', 'Right-click or long-press the picture instead.'); }
 }
@@ -223,8 +223,8 @@ function adaptRes(dt) {
   ADAPT.acc += dt; ADAPT.n++; if (ADAPT.acc < 2) return;
   const fps = ADAPT.n / ADAPT.acc; ADAPT.acc = 0; ADAPT.n = 0; if (ADAPT.cool-- > 0 || document.hidden) return;
   const max = Math.min(devicePixelRatio || 1, Q.pr);
-  if (fps < 32 && ADAPT.pr > 0.6) { ADAPT.pr = Math.max(0.6, ADAPT.pr - 0.15); renderer.setPixelRatio(ADAPT.pr); ADAPT.cool = 2; }
-  else if (fps > 56 && ADAPT.pr < max) { ADAPT.pr = Math.min(max, ADAPT.pr + 0.1); renderer.setPixelRatio(ADAPT.pr); ADAPT.cool = 3; }
+  if (fps < 32 && ADAPT.pr > 0.6) { ADAPT.pr = Math.max(0.6, ADAPT.pr - 0.15); setPR(ADAPT.pr); ADAPT.cool = 2; }
+  else if (fps > 56 && ADAPT.pr < max) { ADAPT.pr = Math.min(max, ADAPT.pr + 0.1); setPR(ADAPT.pr); ADAPT.cool = 3; }
 }
 
 function initSocial() {

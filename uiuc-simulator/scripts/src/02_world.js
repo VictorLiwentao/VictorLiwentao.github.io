@@ -7,58 +7,123 @@ const W = {              // processed world
 const GCELL = 16, BCELL = 40;
 const gkey = (i, j) => i * 100003 + j;
 
-// ---------------------------------------------------------------- procedural facades
+// ---------------------------------------------------------------- procedural facades (v3: PBR, textured walls, reflective glass, parallax interiors)
 // style ids: 0 brick sash (academic), 1 modern ribbon, 2 curtain glass, 3 house, 4 storefront + flats, 5 utility/garage, 6 plain trim
+// wall material ids (fac.z = res + 2 * mtl): 0 brick, 1 stone, 2 concrete, 3 siding, 4 render
 const STYLE_CW = [3.4, 1.6, 1.5, 3.4, 4.2, 5.0, 4];
-const FAC = { glow: { value: 0 }, litRes: { value: 0.55 }, litOff: { value: 0.3 }, litShop: { value: 0.85 }, sky: { value: COL('#b8cbe0') } };
-const FACADE_GLSL = `uniform float uGlow, uLitRes, uLitOff, uLitShop, uNight; uniform vec3 uSky;
-varying vec2 vF; varying vec3 vFac; varying float vWY;
-vec3 facEmit = vec3(0.);
+const FAC = { glow: { value: 0 }, litRes: { value: 0.55 }, litOff: { value: 0.3 }, litShop: { value: 0.85 }, day: { value: 1 }, sky: { value: COL('#b8cbe0') } };
+const FACADE_GLSL = `uniform float uGlow, uLitRes, uLitOff, uLitShop, uNight, uDay;
+uniform sampler2D tBrC, tBrN, tStC, tStN, tCoC, tCoN;
+varying vec2 vF; varying vec3 vFac; varying float vWY; varying vec3 vWN; varying vec3 vWP;
+vec3 facEmit = vec3(0.); float facRough = 0.85, facMetal = 0., facAO = 1.; vec3 facN = vec3(0., 0., 1.);
 float fh(vec2 p){ p = fract(p*vec2(234.34, 435.345)); p += dot(p, p+34.23); return fract(p.x*p.y); }
+float fn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(fh(i),fh(i+vec2(1,0)),f.x), mix(fh(i+vec2(0,1)),fh(i+vec2(1,1)),f.x), f.y); }
 float box2(vec2 q, vec2 lo, vec2 hi, vec2 fw){ vec2 a = smoothstep(lo-fw, lo+fw, q) * (1.-smoothstep(hi-fw, hi+fw, q)); return a.x*a.y; }
+// parallax room behind a window: q01 = position in the window (0..1), vt = view ray in facade space (x along wall, y up, z out of wall)
+vec3 room(vec2 q01, vec3 vt, vec2 sz, float seed, out float ceilK){
+  float D = sz.x * (0.9 + 0.6 * fh(vec2(seed, 3.1)));
+  vec3 d = vec3(vt.x / sz.x, vt.y / sz.y, max(-vt.z, 0.02) / D);
+  vec3 p = vec3(q01, 0.);
+  vec3 tt = (step(0., d) - p) / d;
+  float t = min(min(tt.x, tt.y), tt.z);
+  vec3 h = p + d * t; vec3 c; ceilK = 0.;
+  float tone = fh(vec2(seed, 1.7));
+  if (t == tt.z) { c = mix(vec3(0.74, 0.70, 0.62), vec3(0.62, 0.66, 0.70), tone); c *= 1. - 0.35 * step(0.25, h.x) * step(h.x, 0.62) * step(0.32, h.y) * step(h.y, 0.7) * step(0.5, fh(vec2(seed, 5.)));}
+  else if (t == tt.x) c = mix(vec3(0.66, 0.63, 0.57), vec3(0.55, 0.58, 0.6), tone) * 0.85;
+  else if (d.y < 0.) c = mix(vec3(0.30, 0.24, 0.19), vec3(0.33, 0.34, 0.37), fh(vec2(seed, 2.)));
+  else { c = vec3(0.9); ceilK = 1.; }
+  return c * mix(1., 0.5, clamp(h.z, 0., 1.));
+}
 void facadeColor(inout vec3 col){
   int s = int(vFac.x + 0.5);
-  col *= mix(0.74, 1., smoothstep(0., 2.4, vWY));
+  float mtl = floor(vFac.z * 0.5 + 0.01), res = mod(floor(vFac.z + 0.01), 2.);
+  vec3 N = normalize(vWN), T = abs(N.y) > 0.9 ? vec3(1., 0., 0.) : normalize(vec3(N.z, 0., -N.x));
+  vec2 p = vF;
+  if (s == 6 && dot(p, p) < 1e-6) p = vec2(dot(vWP.xz, T.xz), vWP.y);
+  float sd = floor(vFac.y + 0.5);
+  vec3 tint = col;
+  // ---- wall material
+  if (mtl < 0.5) { vec2 t = p / 2.4; vec4 b = texture2D(tBrC, t); facN = texture2D(tBrN, t).xyz * 2. - 1.;
+    col = tint * (0.6 + 0.66 * b.r) * mix(vec3(1.), vec3(0.72, 0.6, 0.66), b.b * 0.7); col = mix(col, vec3(0.6, 0.58, 0.54), b.g); facRough = 0.9; }
+  else if (mtl < 1.5) { vec2 t = p / 4.; vec4 b = texture2D(tStC, t); facN = texture2D(tStN, t).xyz * 2. - 1.;
+    col = tint * (0.78 + 0.32 * b.r) * (0.94 + 0.12 * b.b); col *= 1. - 0.25 * b.g; facRough = 0.8; }
+  else if (mtl < 2.5) { vec2 t = p / 6.; float b = texture2D(tCoC, t).r; facN = texture2D(tCoN, t).xyz * 2. - 1.;
+    vec2 pj = abs(fract(p / vec2(1.5, 3.8) + 0.5) - 0.5) * vec2(1.5, 3.8); float j = 1. - smoothstep(0.0, 0.025, min(pj.x, pj.y));
+    col = tint * (0.82 + 0.3 * b) * (1. - 0.3 * j); facRough = 0.75; facN.x += j * 0.0; }
+  else if (mtl < 3.5) { float lap = fract(p.y / 0.19); col = tint * (0.8 + 0.22 * smoothstep(0., 0.85, lap)) * (0.96 + 0.08 * fn(vec2(p.x * 0.5, floor(p.y / 0.19)))); facN = normalize(vec3(0., -0.55 * (1. - lap) + 0.15, 1.)); facRough = 0.62; }
+  else { float b = texture2D(tCoC, p / 3.).r; col = tint * (0.9 + 0.16 * b); facN = normalize(texture2D(tCoN, p / 3.).xyz * 2. - 1. + vec3(0, 0, 2.)); facRough = 0.85; }
+  // weathering: rain streaks and a darker plinth
+  col *= 0.93 + 0.12 * fn(vec2(p.x * 1.6, p.y * 0.07 + sd));
+  col *= mix(0.78, 1., smoothstep(0., 1.8, vWY));
+  facAO = mix(0.5, 1., smoothstep(0., 3.5, vWY));
   if (s == 6) return;
-  vec2 p = vF; float cw = 3.4, fl = 4.2, base = 0., bars = 0., lit = uLitOff; vec2 lo = vec2(1.), hi = vec2(2.); vec3 frameC = vec3(0.93,0.91,0.86);
-  if (s == 0) { cw=3.4; fl=4.2; lo=vec2(1.0,1.05); hi=vec2(2.4,3.3); bars=1.; }
-  else if (s == 1) { cw=1.6; fl=3.8; lo=vec2(0.07,1.0); hi=vec2(1.53,2.85); frameC=vec3(0.25,0.27,0.3); }
-  else if (s == 2) { cw=1.5; fl=3.8; lo=vec2(0.05,0.32); hi=vec2(1.45,3.68); frameC=vec3(0.3,0.33,0.37); }
-  else if (s == 3) { cw=3.4; fl=3.0; lo=vec2(1.15,0.95); hi=vec2(2.25,2.35); bars=1.; lit=uLitRes; }
-  else if (s == 4) { if (p.y < 4.6) { cw=4.2; fl=4.6; lo=vec2(0.25,0.35); hi=vec2(3.95,3.9); frameC=vec3(0.16,0.17,0.19); lit=uLitShop; } else { base=4.6; cw=3.0; fl=3.3; lo=vec2(0.9,0.9); hi=vec2(2.1,2.6); lit=uLitRes; } }
+  // ---- window grid
+  float cw = 3.4, fl = 4.2, base = 0., bars = 0., lit = uLitOff, sill = 0., lintel = 0., glassK = 0.; vec2 lo = vec2(1.), hi = vec2(2.); vec3 frameC = vec3(0.93,0.91,0.86); float frameM = 0., frameR = 0.5;
+  if (s == 0) { cw=3.4; fl=4.2; lo=vec2(0.95,1.0); hi=vec2(2.45,3.35); bars=1.; sill=1.; lintel = mtl < 0.5 ? 1. : 0.; }
+  else if (s == 1) { cw=1.6; fl=3.8; lo=vec2(0.06,1.0); hi=vec2(1.54,2.85); frameC=vec3(0.22,0.24,0.27); frameM = 0.6; frameR = 0.4; }
+  else if (s == 2) { cw=1.5; fl=3.8; lo=vec2(0.05,0.3); hi=vec2(1.45,3.7); frameC=vec3(0.3,0.33,0.37); glassK = 1.; frameM = 0.8; frameR = 0.35; }
+  else if (s == 3) { cw=3.4; fl=3.0; lo=vec2(1.15,0.95); hi=vec2(2.25,2.35); bars=1.; lit=uLitRes; sill = 1.; }
+  else if (s == 4) { if (p.y < 4.6) { cw=4.2; fl=4.6; lo=vec2(0.25,0.35); hi=vec2(3.95,3.9); frameC=vec3(0.13,0.14,0.15); lit=uLitShop; frameM = 0.5; } else { base=4.6; cw=3.0; fl=3.3; lo=vec2(0.9,0.9); hi=vec2(2.1,2.6); lit=uLitRes; sill = 1.; } }
   else { cw=5.0; fl=3.0; lo=vec2(0.2,1.0); hi=vec2(4.8,2.3); frameC=vec3(0.45); }
-  if (vFac.z > 0.5 && s != 4) lit = uLitRes;
+  if (res > 0.5 && s != 4) lit = uLitRes;
   vec2 pp = vec2(p.x, p.y - base);
   vec2 cell = floor(pp / vec2(cw, fl));
   vec2 q = pp - cell * vec2(cw, fl);
   vec2 fw = max(fwidth(pp), vec2(0.002));
   float w = box2(q, lo, hi, fw);
-  float fr = clamp(box2(q, lo - 0.13, hi + 0.13, fw) - w, 0., 1.);
-  if (bars > 0.5) { vec2 mid = (lo + hi) * 0.5; float b = clamp((1. - smoothstep(0.04, 0.04 + fw.x, abs(q.x - mid.x))) + (1. - smoothstep(0.045, 0.045 + fw.y, abs(q.y - mid.y))), 0., 1.) * w; fr = max(fr, b); w -= b; }
-  float far = smoothstep(0.08, 0.3, max(fw.x / cw, fw.y / fl));
-  float cov = (hi.x - lo.x) * (hi.y - lo.y) / (cw * fl);
-  w = mix(w, cov * 0.85, far); fr = mix(fr, cov * 0.3, far);
-  float sd = floor(vFac.y + 0.5);
+  float fr = clamp(box2(q, lo - 0.1, hi + 0.1, fw) - w, 0., 1.);
   float hsh = fh(cell + sd * 0.731);
-  vec3 glass = mix(vec3(0.12,0.15,0.19), uSky * 0.6, 0.35 + 0.25 * fh(cell * 1.7 + sd * 0.37));
-  glass = mix(glass, vec3(0.03,0.035,0.05), uNight);
-  col = mix(col, frameC, fr);
-  col = mix(col, glass, w);
+  // shutters on some houses
+  if (s == 3 && fh(vec2(sd, 9.)) < 0.45) { float sh2 = box2(q, vec2(lo.x - 0.62, lo.y), vec2(lo.x - 0.12, hi.y), fw) + box2(q, vec2(hi.x + 0.12, lo.y), vec2(hi.x + 0.62, hi.y), fw); col = mix(col, mix(vec3(0.05, 0.09, 0.07), vec3(0.04, 0.05, 0.08), fh(vec2(sd, 4.))), sh2); facN = mix(facN, vec3(0, 0, 1), sh2); }
+  // stone sill below and flat-arch lintel above (Georgian brick)
+  if (sill > 0.5) { float sl = box2(q, vec2(lo.x - 0.12, lo.y - 0.16), vec2(hi.x + 0.12, lo.y - 0.02), fw); col = mix(col, vec3(0.78, 0.76, 0.7), sl); facN = mix(facN, normalize(vec3(0., 0.7, 1.)), sl); facRough = mix(facRough, 0.7, sl); }
+  if (lintel > 0.5) { float ln = box2(q, vec2(lo.x - 0.16, hi.y + 0.1), vec2(hi.x + 0.16, hi.y + 0.42), fw); col = mix(col, vec3(0.8, 0.77, 0.7), ln * 0.92); facN = mix(facN, vec3(0, 0, 1), ln); }
+  float far = smoothstep(0.08, 0.3, max(fw.x / cw, fw.y / fl));
+  if (bars > 0.5) { vec2 mid = (lo + hi) * 0.5; float b = clamp((1. - smoothstep(0.035, 0.035 + fw.x, abs(q.x - mid.x))) + (1. - smoothstep(0.04, 0.04 + fw.y, abs(q.y - mid.y))), 0., 1.) * w * (1. - far); fr = max(fr, b); w -= b; }
+  float cov = (hi.x - lo.x) * (hi.y - lo.y) / (cw * fl);
+  // frame
+  col = mix(col, frameC, fr * (1. - far)); facRough = mix(facRough, frameR, fr); facMetal = mix(facMetal, frameM, fr); facN = mix(facN, vec3(0, 0, 1), fr);
+  // glass + room behind it
+  vec3 V = normalize(vWP - cameraPosition);
+  vec3 vt = vec3(dot(V, T), V.y, dot(V, N));
+  vec2 q01 = clamp((q - lo) / (hi - lo), 0.001, 0.999);
+  float ck; vec3 rc = room(q01, vt, hi - lo, hsh * 91. + sd, ck);
+  float blind = step(0.55, fh(cell * 7.7 + sd)) * fh(cell * 3.3 + sd) * 0.8;
+  float bl = step(1. - blind, q01.y);
+  vec3 interior = mix(rc, vec3(0.78, 0.76, 0.7) * (0.85 + 0.15 * step(0.5, fract(q.y * 18.))), bl);
   float on = step(hsh, lit) * uGlow;
   float hc = fh(cell * 3.1 + sd * 0.113);
-  vec3 lc = hc < 0.65 ? vec3(1.0,0.76,0.42) : hc < 0.9 ? vec3(1.0,0.92,0.78) : vec3(0.68,0.84,1.0);
-  facEmit = lc * w * on * (0.65 + 0.55 * fh(cell * 5.3)) + uSky * w * 0.07 * (1. - uNight);
+  vec3 lc = hc < 0.65 ? vec3(1.0,0.74,0.42) : hc < 0.9 ? vec3(1.0,0.9,0.75) : vec3(0.7,0.84,1.0);
+  float rk = 0.6 + 0.5 * fh(cell * 5.3);
+  vec3 glassTint = mix(vec3(0.02, 0.025, 0.03), vec3(0.14, 0.2, 0.24), glassK);
+  float wq = w * (1. - far);
+  // recess shadow along the head and one jamb of each opening
+  float rec = smoothstep(hi.y - 0.25, hi.y, q.y) * 0.55 + smoothstep(lo.x + 0.18, lo.x, q.x) * 0.3;
+  col = mix(col, glassTint, wq);
+  facRough = mix(facRough, 0.05, wq); facMetal = mix(facMetal, glassK * 0.25, wq); facN = mix(facN, vec3(0, 0, 1), wq);
+  facEmit = interior * wq * (uDay * 0.075 * (1. - rec) + on * rk * (0.9 + 1.1 * ck) * 1.5 * lc);
+  // distant facades: average the pattern instead of aliasing
+  vec3 avgG = mix(glassTint, frameC, 0.15);
+  col = mix(col, mix(col, avgG, cov * 0.8), far);
+  facRough = mix(facRough, mix(facRough, 0.2, cov), far);
+  facEmit += far * cov * 0.85 * (uDay * 0.05 * vec3(0.7, 0.68, 0.62) + lit * uGlow * 1.1 * vec3(1.0, 0.82, 0.58));
 }`;
-const wallMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+const wallMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0 });
 wallMat.onBeforeCompile = sh => {
-  Object.assign(sh.uniforms, { uGlow: FAC.glow, uLitRes: FAC.litRes, uLitOff: FAC.litOff, uLitShop: FAC.litShop, uSky: FAC.sky, uNight: U.night });
-  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 fuv; attribute vec3 fac; varying vec2 vF; varying vec3 vFac; varying float vWY;')
-    .replace('#include <begin_vertex>', '#include <begin_vertex>\n vF = fuv; vFac = fac; vWY = position.y;');
+  Object.assign(sh.uniforms, { uGlow: FAC.glow, uLitRes: FAC.litRes, uLitOff: FAC.litOff, uLitShop: FAC.litShop, uNight: U.night, uDay: FAC.day, uSnow: U.snow,
+    tBrC: { value: tex('brick_c') }, tBrN: { value: tex('brick_n') }, tStC: { value: tex('stone_c') }, tStN: { value: tex('stone_n') }, tCoC: { value: tex('concrete_c') }, tCoN: { value: tex('concrete_n') } });
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 fuv; attribute vec3 fac; varying vec2 vF; varying vec3 vFac; varying float vWY; varying vec3 vWN; varying vec3 vWP;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\n vF = fuv; vFac = fac; vWY = position.y; vWN = normalize(mat3(modelMatrix) * normal); vWP = (modelMatrix * vec4(position, 1.)).xyz;');
   sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + FACADE_GLSL)
     .replace('#include <color_fragment>', '#include <color_fragment>\n facadeColor(diffuseColor.rgb);')
-    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += facEmit;');
+    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = facRough;')
+    .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor = facMetal;')
+    .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+ { vec3 Nw = normalize(vWN), Tw = abs(Nw.y) > 0.9 ? vec3(1., 0., 0.) : normalize(vec3(Nw.z, 0., -Nw.x)); vec3 fn2 = normalize(facN); vec3 nw = normalize(Tw * fn2.x + vec3(0., 1., 0.) * fn2.y + Nw * fn2.z); normal = normalize((viewMatrix * vec4(nw, 0.)).xyz); }`)
+    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += facEmit;')
+    .replace('#include <aomap_fragment>', '#include <aomap_fragment>\n reflectedLight.indirectDiffuse *= facAO; reflectedLight.indirectSpecular *= mix(1., facAO, 0.6);');
 };
-wallMat.customProgramCacheKey = () => 'facade1';
+wallMat.customProgramCacheKey = () => 'facade3';
 // lit-window schedule: residential stays up late, offices empty out
 envListeners.push(() => {
   const h = ENV.min / 60;
@@ -67,10 +132,11 @@ envListeners.push(() => {
   const shop = h >= 16 || h < 2 ? 0.9 : h < 6 ? 0.15 : 0.6;
   FAC.litRes.value = res; FAC.litOff.value = off; FAC.litShop.value = shop;
   FAC.glow.value = smooth(0.15, 0.65, ENV.night) * 1.25;
-  FAC.sky.value.copy(sky.m.uniforms.hor.value).lerp(sky.m.uniforms.top.value, 0.3);
+  FAC.day.value = smooth(-4, 12, ENV.sunEl) * (1 - ENV.cloud * 0.45) + 0.02;
 });
-const roofMat = snowify(new THREE.MeshLambertMaterial({ vertexColors: true }), 1);
-const domeMat = snowify(new THREE.MeshLambertMaterial({ color: 0x9fb7a6 }), 0.7);
+// roofs: slate/shingle rows on slopes (aligned to the eaves), gravel/membrane on flat roofs; snow from patchMat
+const roofMat = patchMat(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0 }), { snow: 1, roof: true });
+const domeMat = snowify(new THREE.MeshStandardMaterial({ color: 0x9fb7a6, roughness: 0.5, metalness: 0.35 }), 0.7);
 
 // ---------------------------------------------------------------- colour helpers
 const PAL = {
@@ -84,6 +150,7 @@ const PAL = {
   roofSlate: ['#4a4f58', '#535862', '#454a52'],
   roofHouse: ['#5b4a42', '#4d5156', '#6b4337', '#3f4247', '#6e6a64']
 };
+const STONE_BLD = new Set(['Altgeld Hall', 'Senior Memorial Chime', 'Beckman Institute', 'Harker Hall', 'Psychology Building', 'Electrical and Computer Engineering Building']);
 const pick = (arr, h) => arr[Math.floor(h * arr.length) % arr.length];
 const NAMED_COL = { red: '#a0412d', brown: '#7a5137', white: '#eeeeea', grey: '#a0a0a0', gray: '#a0a0a0', beige: '#d8ccb0', yellow: '#e0c060', black: '#333333', blue: '#5c7fa0', green: '#6f8f5f', orange: '#d0703a', tan: '#c8b088' };
 const NAMED_BLD = { 'Altgeld Hall': '#b39377', 'Senior Memorial Chime': '#b39377', 'Foellinger Auditorium': '#9c4a35', 'Illini Union': '#9c4a35', 'Main Library': '#a0553d', 'Lincoln Hall': '#9a4a35', 'Smith Memorial Hall': '#a85a40', 'Natural History Building': '#a8634a', 'Siebel Center for Computer Science': '#a35a42', 'Grainger Engineering Library': '#a35a42', 'Krannert Center for the Performing Arts': '#8f4a36', 'Beckman Institute': '#c7b9a3', 'Electrical and Computer Engineering Building': '#b9b2a6', 'State Farm Center': '#d4cfc5', 'Psychology Building': '#c9c4b8', 'Henry Administration Building': '#9a4a35', 'English Building': '#9a4a35', 'Gregory Hall': '#9a4a35', 'Davenport Hall': '#a4573c', 'Noyes Laboratory': '#9a4a35', 'Harker Hall': '#a8835f', 'Armory': '#a4573c', 'Engineering Hall': '#a4573c', 'Mumford House': '#e9e3d4' };
@@ -101,7 +168,7 @@ function pushTri(P, N, C, col, ax, ay, az, bx, by, bz, cx, cy, cz, hx, hy, hz) {
   P.push(ax, ay, az, bx, by, bz, cx, cy, cz);
   for (let i = 0; i < 3; i++) { N.push(_n.x, _n.y, _n.z); C.push(col.r, col.g, col.b); }
 }
-function addWalls(ch, ring, y0, y1, col, style, seed, res) {
+function addWalls(ch, ring, y0, y1, col, style, seed, res, mtl = 0) {
   const n = ring.length / 2, cw = STYLE_CW[style] || 3.4;
   for (let i = 0; i < n; i++) {
     const j = (i + 1) % n, x1 = ring[2 * i], z1 = ring[2 * i + 1], x2 = ring[2 * j], z2 = ring[2 * j + 1];
@@ -112,14 +179,14 @@ function addWalls(ch, ring, y0, y1, col, style, seed, res) {
     const v1 = 0, v2 = y1 - y0;
     ch.wp.push(x1, y0, z1, x2, y0, z2, x2, y1, z2, x1, y0, z1, x2, y1, z2, x1, y1, z1);
     ch.wf.push(u1, v1, u2, v1, u2, v2, u1, v1, u2, v2, u1, v2);
-    for (let k = 0; k < 6; k++) { ch.wn.push(nx, 0, nz); ch.wc.push(col.r, col.g, col.b); ch.wx.push(st, seed, res); }
+    for (let k = 0; k < 6; k++) { ch.wn.push(nx, 0, nz); ch.wc.push(col.r, col.g, col.b); ch.wx.push(st, seed, res + 2 * mtl); }
   }
 }
 // raw quad into the wall arrays (trim pieces), winding fixed by normal hint
 function wallQuad(ch, a, b, c, d, col, hint) {
   const P = [], N = [], C = [];
   pushTri(P, N, C, col, ...a, ...b, ...c, ...hint); pushTri(P, N, C, col, ...a, ...c, ...d, ...hint);
-  for (let i = 0; i < 6; i++) { ch.wp.push(P[3 * i], P[3 * i + 1], P[3 * i + 2]); ch.wn.push(N[3 * i], N[3 * i + 1], N[3 * i + 2]); ch.wc.push(C[3 * i], C[3 * i + 1], C[3 * i + 2]); ch.wf.push(0, 0); ch.wx.push(6, 0, 0); }
+  for (let i = 0; i < 6; i++) { ch.wp.push(P[3 * i], P[3 * i + 1], P[3 * i + 2]); ch.wn.push(N[3 * i], N[3 * i + 1], N[3 * i + 2]); ch.wc.push(C[3 * i], C[3 * i + 1], C[3 * i + 2]); ch.wf.push(0, 0); ch.wx.push(6, 0, 2 * (wallQuad.mtl ?? 1)); }
 }
 // Georgian-style band (cornice / base course) around a ring
 function addBand(ch, ring, y0, y1, off, col) {
@@ -134,6 +201,19 @@ function addBand(ch, ring, y0, y1, off, col) {
     wallQuad(ch, [x1, y1, z1], [x2, y1, z2], [ox2, y1, oz2], [ox1, y1, oz1], col, [0, 1, 0]);
     wallQuad(ch, [x1, y0, z1], [x2, y0, z2], [ox2, y0, oz2], [ox1, y0, oz1], col, [0, -1, 0]);
   }
+}
+// parapet: inner face + coping on flat roofs (the outer face is the extended wall)
+function addParapet(ch, ring, y, h, col, cap) {
+  const inn = insetRing(ring, 0.28); if (!inn) return;
+  const n = ring.length / 2;
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n, ax = ring[2 * i], az = ring[2 * i + 1], bx = ring[2 * j], bz = ring[2 * j + 1], cx = inn[2 * j], cz = inn[2 * j + 1], dx = inn[2 * i], dz = inn[2 * i + 1];
+    if (Math.hypot(bx - ax, bz - az) < 0.3) continue;
+    const mx = (ax + bx) / 2 - (cx + dx) / 2, mz = (az + bz) / 2 - (cz + dz) / 2; // points outward
+    wallQuad.mtl = 4; wallQuad(ch, [dx, y, dz], [cx, y, cz], [cx, y + h, cz], [dx, y + h, dz], col, [-mx, 0, -mz]);
+    wallQuad.mtl = 1; wallQuad(ch, [ax, y + h, az], [bx, y + h, bz], [cx, y + h, cz], [dx, y + h, dz], cap, [0, 1, 0]);
+  }
+  wallQuad.mtl = 1;
 }
 const CONTACT = [];
 function addContact(ring) {
@@ -190,12 +270,17 @@ function addMansard(ch, ring, y, rise, inset, col) {
   addFlat(ch, [inn], y + rise, col);
   return true;
 }
-function addPitched(ch, o, y, kind, roofCol, wallCol) {
-  const { cx, cz, ux, uz, vx, vz, a, b } = o;
-  const rh = clamp(b * (kind === 'gabled' ? 0.62 : 0.55), 1.2, 7);
+function addPitched(ch, o, y0, kind, roofCol, wallCol, rhSet) {
+  const { cx, cz, ux, uz, vx, vz } = o;
+  const rh = rhSet || clamp(o.b * (kind === 'gabled' ? 0.62 : 0.55), 1.2, 7);
+  // eaves: extend the slopes past the walls and close the overhang with a soffit
+  const oh = clamp(o.b * 0.08, 0.25, 0.6), ohe = kind === 'gabled' ? oh * 0.7 : oh;
+  const a = o.a + ohe, b = o.b + oh, y = y0 - oh * rh / o.b;
   const E = [[-a, -b], [a, -b], [a, b], [-a, b]].map(([p, q]) => [cx + ux * p + vx * q, cz + uz * p + vz * q]);
+  { const I = [[-o.a, -o.b], [o.a, -o.b], [o.a, o.b], [-o.a, o.b]].map(([p, q]) => [cx + ux * p + vx * q, cz + uz * p + vz * q]); const sc = COL('#e8e4dc');
+    for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; pushTri(ch.rp, ch.rn, ch.rc, sc, E[i][0], y, E[i][1], E[j][0], y, E[j][1], I[j][0], y, I[j][1], 0, -1, 0); pushTri(ch.rp, ch.rn, ch.rc, sc, E[i][0], y, E[i][1], I[j][0], y, I[j][1], I[i][0], y, I[i][1], 0, -1, 0); } }
   const ra = kind === 'gabled' ? a : Math.max(0, a - b);
-  const R1 = [cx - ux * ra, cz - uz * ra], R2 = [cx + ux * ra, cz + uz * ra], yt = y + rh;
+  const R1 = [cx - ux * ra, cz - uz * ra], R2 = [cx + ux * ra, cz + uz * ra], yt = y0 + rh;
   const P = ch.rp, N = ch.rn, C = ch.rc;
   // long slopes
   pushTri(P, N, C, roofCol, E[0][0], y, E[0][1], E[1][0], y, E[1][1], R2[0], yt, R2[1], -vx, 1, -vz);
@@ -203,8 +288,13 @@ function addPitched(ch, o, y, kind, roofCol, wallCol) {
   pushTri(P, N, C, roofCol, E[2][0], y, E[2][1], E[3][0], y, E[3][1], R1[0], yt, R1[1], vx, 1, vz);
   pushTri(P, N, C, roofCol, E[2][0], y, E[2][1], R1[0], yt, R1[1], R2[0], yt, R2[1], vx, 1, vz);
   const endCol = kind === 'gabled' ? wallCol : roofCol;
-  pushTri(P, N, C, endCol, E[1][0], y, E[1][1], E[2][0], y, E[2][1], R2[0], yt, R2[1], ux, kind === 'gabled' ? 0 : 1, uz);
-  pushTri(P, N, C, endCol, E[3][0], y, E[3][1], E[0][0], y, E[0][1], R1[0], yt, R1[1], -ux, kind === 'gabled' ? 0 : 1, -uz);
+  if (kind === 'gabled') { // gable end walls sit on the wall line, under the overhang
+    const G1 = [cx + ux * o.a, cz + uz * o.a], G0 = [cx - ux * o.a, cz - uz * o.a];
+    for (const [g, s] of [[G1, 1], [G0, -1]]) { const p1 = [g[0] - vx * o.b, g[1] - vz * o.b], p2 = [g[0] + vx * o.b, g[1] + vz * o.b]; pushTri(P, N, C, wallCol, p1[0], y0, p1[1], p2[0], y0, p2[1], g[0], y0 + rh, g[1], ux * s, 0, uz * s); }
+  } else {
+    pushTri(P, N, C, endCol, E[1][0], y, E[1][1], E[2][0], y, E[2][1], R2[0], yt, R2[1], ux, 1, uz);
+    pushTri(P, N, C, endCol, E[3][0], y, E[3][1], E[0][0], y, E[0][1], R1[0], yt, R1[1], -ux, 1, -uz);
+  }
   return rh;
 }
 function addPyramid(ch, ring, y, rh, col) {
@@ -236,6 +326,9 @@ function buildBuildings() {
   const segs = [];
   const zf = W.areas.find(a => a.name === 'Zuppke Field'), zo = zf ? obb(zf.rings[0]) : null;
   const inStadium = (x, z) => { if (!zo) return false; const dx = x - zo.cx, dz = z - zo.cz, p = dx * zo.ux + dz * zo.uz, q = dx * zo.vx + dz * zo.vz; return Math.abs(p) < zo.a + 40 && Math.abs(q) < zo.b + 52; };
+  // centroids of building:part pieces, so outlines that contain parts can ignore tower/dome LiDAR returns
+  const partC = []; for (const b of D.b) if (b[4] & 1) { const r = dec(b[8][0]); partC.push(ringCentroid(r)); }
+  W.lidarUsed = 0;
   for (let bi = 0; bi < D.b.length; bi++) {
     const [h10, mh10, ti, ni, flags, ri, mat, colTag, rings10] = D.b[bi];
     const rings = rings10.map(dec);
@@ -243,6 +336,14 @@ function buildBuildings() {
     const part = !!(flags & 1), hasRoofTag = !!(flags & 4); let hide = !!(flags & 2);
     let h = h10 / 10, mh = mh10 / 10;
     const outer = rings[0]; const [cx, cz] = ringCentroid(outer); const area = Math.abs(ringArea(outer));
+    // ---- LiDAR (USGS 3DEP 2019): measured roof heights replace OSM tags / level guesses
+    const L = D.lh && D.lh[bi]; let lidarEave = 0;
+    if (L && name !== 'State Farm Center' && name !== 'Foellinger Auditorium') {
+      let hasParts = false; if (!part) for (const [px, pz] of partC) if (pip(px, pz, outer)) { hasParts = true; break; }
+      const lt = (part || !hasParts ? L[0] : L[3]) / 10;
+      if (lt > 2.4 && lt < 140) { h = lt; if (mh > h - 2.5) mh = Math.max(0, h - 3); W.lidarUsed++; }
+      if (L[2] && !hasRoofTag && area < 900 && (type === 'house' || type === 'garage' || type === 'apartments' || type === 'yes' || type === 'detached')) lidarEave = clamp(L[1] / 10, mh + 2.2, h - 1);
+    }
     const stadiumPart = !name && inStadium(cx, cz); if (stadiumPart) hide = true;
     if (name === 'Foellinger Auditorium' && !part) { hide = false; roof = 'flat'; }
     const hsh = hash(bi * 31 + 7);
@@ -283,8 +384,10 @@ function buildBuildings() {
       if ((type === 'house' || type === 'garage') && rings.length === 1) roofKind = rect > 0.78 ? 'gabled' : 'mansard';
       else if ((type === 'university' || type === 'public' || type === 'church' || type === 'school' || type === 'part') && isBrick && h < 28 && area < 9000) roofKind = rect > 0.86 && rings.length === 1 ? 'hipped' : 'mansard';
       else if (type === 'apartments' && h < 13 && area < 900 && rings.length === 1 && rect > 0.8) roofKind = 'gabled';
+      if (lidarEave && roofKind === 'flat' && rings.length === 1) { o = o || obb(outer); roofKind = area / (4 * o.a * o.b) > 0.75 ? 'gabled' : 'mansard'; }
     }
-    if (roofKind === 'gabled' || roofKind === 'hipped') { if (o) { const rh = clamp(o.b * 0.6, 1.2, 7); wallTop = Math.max(mh + 2.4, h - (type === 'house' ? rh * 0.6 : 0)); } else roofKind = 'flat'; }
+    let ridge = 0;
+    if (roofKind === 'gabled' || roofKind === 'hipped') { if (o) { if (lidarEave) { wallTop = lidarEave; ridge = clamp(h - lidarEave, 1.2, 9); } else { const rh = clamp(o.b * 0.6, 1.2, 7); wallTop = Math.max(mh + 2.4, h - (type === 'house' ? rh * 0.6 : 0)); } } else roofKind = 'flat'; }
     if (roofKind === 'pyramid') { const rh = Math.min((h - mh) * 0.35, Math.sqrt(area) * 0.9); wallTop = h - rh; }
     if (roofKind === 'mansard') wallTop = Math.max(mh + 2.4, h - 1.8);
     // record
@@ -305,18 +408,22 @@ function buildBuildings() {
       else style = 0;
       if (name === 'State Farm Center') style = 5;
       B.style = style;
-      rings.forEach((r) => addWalls(ch, r, mh, wallTop, wallCol, style, Math.floor(hash(bi * 13) * 997), res));
+      const lum = _bc.r * 0.3 + _bc.g * 0.59 + _bc.b * 0.11;
+      const mtl = isBrick ? 0 : (PAL.lime.includes(wc) || STONE_BLD.has(name)) ? 1 : (style === 3 || type === 'house') ? 3 : (isModern || isGlass || style === 1 || style === 2 || style === 5) ? 2 : lum > 0.3 ? 4 : 0;
+      const parapet = (roofKind === 'flat' || roofKind === 'dome') && !part && type !== 'house' && type !== 'roof' && wallTop - mh > 4 && area > 60 ? (style === 0 ? 0.9 : style === 5 ? 1.1 : 0.7) : 0;
+      rings.forEach((r) => addWalls(ch, r, mh, wallTop + parapet, wallCol, style, Math.floor(hash(bi * 13) * 997), res, mtl));
+      if (parapet) addParapet(ch, outer, wallTop, parapet, wallCol, COL(mtl === 0 || mtl === 1 ? '#d9d2c2' : '#9a9c9e'));
       // Georgian trim on brick/stone academic buildings: limestone cornice + base course
       if (style === 0 && (isBrick || PAL.lime.includes(wc)) && wallTop - mh > 6 && !part && area > 120) {
         const trim = COL(PAL.lime.includes(wc) ? '#efe9dc' : '#e6dfcf');
-        addBand(ch, outer, wallTop - 0.55, wallTop + 0.12, 0.32, trim);
+        addBand(ch, outer, wallTop - 0.55 + parapet, wallTop + 0.12 + parapet, 0.32, trim);
         if (mh < 0.5) addBand(ch, outer, 0, 1.0, 0.14, COL('#b9ae99'));
       }
       if (!part && mh < 1 && type !== 'roof') rings.forEach(r => addContact(r));
       const flatRoofC = COL(pick(PAL.roofFlat, hash(bi * 3)));
       const pitchedC = COL(type === 'house' || type === 'garage' || type === 'apartments' ? pick(PAL.roofHouse, hash(bi * 5)) : pick(PAL.roofSlate, hash(bi * 5)));
       let ok = true;
-      if (roofKind === 'gabled' || roofKind === 'hipped') { B.roofTop = wallTop + addPitched(ch, o, wallTop, roofKind, pitchedC, wallCol); addFlat(ch, rings, wallTop - 0.05, pitchedC); }
+      if (roofKind === 'gabled' || roofKind === 'hipped') { B.roofTop = wallTop + addPitched(ch, o, wallTop, roofKind, pitchedC, wallCol, ridge); }
       else if (roofKind === 'pyramid') { addPyramid(ch, outer, wallTop, h - wallTop, pitchedC); B.roofTop = h; }
       else if (roofKind === 'mansard') { ok = addMansard(ch, outer, wallTop, 1.8, Math.min(2.2, Math.sqrt(area) * 0.12), pitchedC); if (ok) { if (rings.length > 1) { /* holes: cover with flat */ } } else { addFlat(ch, rings, wallTop, flatRoofC); } B.roofTop = wallTop + 1.8; }
       else if (roofKind === 'dome') { addFlat(ch, rings, wallTop, flatRoofC); B.roofTop = wallTop + addDome(outer, wallTop, special === 'sfc' ? 0.45 : name === 'Foellinger Auditorium' ? 0.45 : 0.7, special === 'sfc' ? '#d9d6ce' : '#9fae9c'); }
@@ -415,7 +522,9 @@ function distToBuilding(B, x, z) {
 // ---------------------------------------------------------------- ground layers
 const GROUND = {};
 function groundMat(color, order, snowAmt = 1, opts = {}) {
-  const m = patchMat(new (opts.phong ? THREE.MeshPhongMaterial : THREE.MeshLambertMaterial)(Object.assign({ color, depthWrite: false }, opts.phong ? { shininess: 90, specular: 0x667788 } : {})), { snow: snowAmt, ground: opts.noise || 0, stripes: !!opts.stripes });
+  const po = { snow: snowAmt, ground: opts.noise || 0, stripes: !!opts.stripes };
+  if (opts.tex) po.tex = opts.tex; if (opts.gao !== false) po.gao = true; if (opts.phong) po.water = true;
+  const m = patchMat(new THREE.MeshStandardMaterial({ color, depthWrite: false, roughness: opts.phong ? 0.04 : opts.rough || 0.9, metalness: 0 }), po);
   m.polygonOffset = true; m.polygonOffsetFactor = -order; m.polygonOffsetUnits = -order * 4;
   return m;
 }
@@ -468,8 +577,8 @@ function meshFrom(P, mat, order) {
   const m = new THREE.Mesh(g, mat); m.renderOrder = order; m.receiveShadow = true; scene.add(m); return m;
 }
 const SEASON_COL = {
-  base: { spring: '#7fae58', summer: '#6e9f48', fall: '#93a052', winter: '#e8edf1' },
-  grass: { spring: '#86bd5f', summer: '#74ab4c', fall: '#9fa957', winter: '#eef2f5' },
+  base: { spring: '#77a058', summer: '#6a8f4c', fall: '#8c9551', winter: '#e8edf1' },
+  grass: { spring: '#7caa5d', summer: '#6c944e', fall: '#959c55', winter: '#eef2f5' },
   wood: { spring: '#4f8a3c', summer: '#467a36', fall: '#8a7a3a', winter: '#d9dfe3' },
   farm: { spring: '#6f5a3e', summer: '#6a5a38', fall: '#7d6440', winter: '#e3e6e8' },
   pitch: { spring: '#5fa64a', summer: '#56a043', fall: '#62a24c', winter: '#5c9c48' },
@@ -480,7 +589,7 @@ function buildGround() {
   const [x0, n0, x1, n1] = D.bounds; // x, north
   W.bounds = { x0, x1, z0: -n1, z1: -n0 };
   // base
-  const base = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000).rotateX(-Math.PI / 2), GROUND.base = groundMat('#7fae58', 0, 1, { noise: 0.13 }));
+  const base = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000).rotateX(-Math.PI / 2), GROUND.base = groundMat('#7fae58', 0, 1, { noise: 0.1, tex: 'grass' }));
   base.position.set((x0 + x1) / 2, 0, -(n0 + n1) / 2); base.renderOrder = -50; base.receiveShadow = true; scene.add(base);
   const layers = { water: [], pool: [], track: [], pitch: [], farm: [], wood: [], shrub: [], flower: [], grass: [], parking: [], plaza: [], construction: [], paved: [], playground: [] };
   const pitchLines = [];
@@ -494,7 +603,8 @@ function buildGround() {
   const colors = { water: '#3f7ea6', pool: '#47b4dc', track: '#b5563d', pitch: '#5fa64a', farm: '#6f5a3e', wood: '#4f8a3c', shrub: '#4f8a40', flower: '#c86a86', grass: '#86bd5f', parking: '#5f6266', plaza: '#cfc6b6', construction: '#a3896a', paved: '#bdb8ad', playground: '#c49565' };
   const snowAmt = { water: 0.15, pool: 0, track: 0.6, pitch: 0.2, parking: 0.55, plaza: 0.55, paved: 0.6, construction: 0.8 };
   const noise = { grass: 0.12, wood: 0.15, farm: 0.14, shrub: 0.15, flower: 0.2, parking: 0.05, plaza: 0.06, construction: 0.12, paved: 0.05, playground: 0.1, track: 0.04, pitch: 0.05 };
-  for (const k in layers) if (layers[k].length) { GROUND[k] = groundMat(colors[k], 50 + order[k], snowAmt[k] ?? 1, { phong: k === 'water' || k === 'pool', noise: noise[k] || 0, stripes: k === 'pitch' }); meshFrom(layers[k], GROUND[k], order[k]); }
+  const ltex = { grass: 'grass', wood: 'grass', shrub: 'grass', flower: 'grass', pitch: 'grass', farm: 'gravel', parking: 'asphalt', plaza: 'pavers', paved: 'walk', construction: 'gravel', playground: 'gravel', track: 'concrete' };
+  for (const k in layers) if (layers[k].length) { GROUND[k] = groundMat(colors[k], 50 + order[k], snowAmt[k] ?? 1, { phong: k === 'water' || k === 'pool', noise: (noise[k] || 0) * 0.6, stripes: k === 'pitch', tex: ltex[k] }); meshFrom(layers[k], GROUND[k], order[k]); }
   if (pitchLines.length) meshFrom(pitchLines, groundMat('#f4f4f0', 15, 0.3), -37);
   // water channels
   const WP = []; for (const [w10, p] of D.wl) ribbon(dec(p), w10 / 10, 0, WP);
@@ -521,16 +631,16 @@ function buildGround() {
     }
   });
   W.roadNodes.forEach(([x, z], i) => { if (nodeW[i] > 0) disc(RP, x, z, nodeW[i] / 2, 0, 12); });
-  GROUND.road = groundMat('#56595d', 20, 0.25, { noise: 0.06 }); GROUND.service = groundMat('#66696c', 19, 0.4, { noise: 0.06 });
+  GROUND.road = groundMat('#4f5256', 20, 0.25, { noise: 0.04, tex: 'asphalt' }); GROUND.service = groundMat('#5d6063', 19, 0.4, { noise: 0.04, tex: 'asphalt' });
   meshFrom(RS, GROUND.service, -36); meshFrom(RP, GROUND.road, -35);
-  meshFrom(DASH, GROUND.dash = groundMat('#e2c254', 22, 0.2), -34);
+  meshFrom(DASH, GROUND.dash = groundMat('#e2c254', 22, 0.2, { rough: 0.55 }), -34);
   // crosswalks
   const CW = [];
   for (let i = 0; i < D.cross.length; i += 3) {
     const x = D.cross[i] / 10, z = -D.cross[i + 1] / 10, ang = -D.cross[i + 2] / 100; const ux = Math.cos(ang), uz = Math.sin(ang), vx = -uz, vz = ux;
     for (let s = -4; s <= 4; s += 1.1) { const cx = x + vx * s, cz = z + vz * s; ribbon([cx - ux * 1.5, cz - uz * 1.5, cx + ux * 1.5, cz + uz * 1.5], 0.55, 0, CW); }
   }
-  meshFrom(CW, GROUND.cross = groundMat('#efefea', 24, 0.2), -33);
+  meshFrom(CW, GROUND.cross = groundMat('#efefea', 24, 0.2, { rough: 0.55 }), -33);
   // paths
   const PP = [], PC = [], PD = [];
   W.pathNodes = D.pn.map(([x, y]) => [x / 10, -y / 10]); W.pathAdj = W.pathNodes.map(() => []);
@@ -543,7 +653,7 @@ function buildGround() {
     for (let i = 0; i < pts.length / 2 - 1; i++) { const k2 = gkey(Math.floor(pts[2 * i] / 20), Math.floor(pts[2 * i + 1] / 20)); if (!W.pathSegGrid.has(k2)) W.pathSegGrid.set(k2, []); W.pathSegGrid.get(k2).push(ei, i); }
   });
   W.pathNodes.forEach(([x, z], i) => { if (W.pathAdj[i].length > 1) { const w = Math.max(...W.pathAdj[i].map(e => W.pathEdges[e].w)); disc(PP, x, z, w / 2, 0, 8); } });
-  GROUND.path = groundMat('#d2cdc2', 30, 0.55, { noise: 0.05 }); GROUND.cycle = groundMat('#bdb7ab', 29, 0.55, { noise: 0.05 }); GROUND.dirt = groundMat('#bba783', 28, 0.8, { noise: 0.1 });
+  GROUND.path = groundMat('#cfcac0', 30, 0.55, { noise: 0.03, tex: 'walk' }); GROUND.cycle = groundMat('#6a6c6e', 29, 0.55, { noise: 0.03, tex: 'asphalt' }); GROUND.dirt = groundMat('#a8946f', 28, 0.8, { noise: 0.06, tex: 'gravel' });
   meshFrom(PD, GROUND.dirt, -32); meshFrom(PC, GROUND.cycle, -31); meshFrom(PP, GROUND.path, -30);
   // hedges and walls
   const hedge = [], wall = [];
@@ -551,6 +661,46 @@ function buildGround() {
   if (hedge.length) { const m = new THREE.Mesh(mergeGeoms(hedge), snowify(new THREE.MeshLambertMaterial({ color: 0x3f6f35 }), 1)); m.castShadow = m.receiveShadow = true; scene.add(m); W.hedgeMat = m.material; }
   if (wall.length) { const m = new THREE.Mesh(mergeGeoms(wall), snowify(new THREE.MeshLambertMaterial({ color: 0xb4a994 }), 1)); m.castShadow = m.receiveShadow = true; scene.add(m); }
 }
+// ground occlusion/lawn map: rasterise footprints, canopies and hard surfaces, blur in JS, upload as one RGBA texture
+function boxBlur(src, w, h, r, passes = 2) {
+  const tmp = new Float32Array(src.length); let a = src, b = tmp;
+  for (let p = 0; p < passes; p++) {
+    for (let y = 0; y < h; y++) { let acc = 0; const o = y * w; for (let x = -r; x <= r; x++) acc += a[o + clamp(x, 0, w - 1)]; for (let x = 0; x < w; x++) { b[o + x] = acc / (2 * r + 1); acc += a[o + Math.min(w - 1, x + r + 1)] - a[o + Math.max(0, x - r)]; } }
+    for (let x = 0; x < w; x++) { let acc = 0; for (let y = -r; y <= r; y++) acc += b[clamp(y, 0, h - 1) * w + x]; for (let y = 0; y < h; y++) { a[y * w + x] = acc / (2 * r + 1); acc += b[Math.min(h - 1, y + r + 1) * w + x] - b[Math.max(0, y - r) * w + x]; } }
+  }
+  return a;
+}
+function buildGAO() {
+  const bd = W.bounds, pad = 80, x0 = bd.x0 - pad, z0 = bd.z0 - pad, wm = bd.x1 - bd.x0 + 2 * pad, hm = bd.z1 - bd.z0 + 2 * pad;
+  const res = Q.post ? 1 : 0.5, w = Math.ceil(wm * res), h = Math.ceil(hm * res);
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d', { willReadFrequently: true });
+  const ring = r => { g.moveTo((r[0] - x0) * res, (r[1] - z0) * res); for (let i = 2; i < r.length; i += 2) g.lineTo((r[i] - x0) * res, (r[i + 1] - z0) * res); g.closePath(); };
+  const chan = () => { const d = g.getImageData(0, 0, w, h).data, f = new Float32Array(w * h); for (let i = 0; i < f.length; i++) f[i] = d[i * 4] / 255; return f; };
+  // R: building footprints -> ambient occlusion around walls
+  g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.beginPath();
+  for (const B of W.bld) { if ((B.part && B.mh > 1) || B.type === 'roof') continue; ring(B.rings[0]); }
+  g.fill('evenodd');
+  const foot = chan(); const ao = boxBlur(Float32Array.from(foot), w, h, Math.max(1, Math.round(1.6 * res)), 3);
+  // G: tree canopies (LiDAR crowns)
+  g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(255,255,255,0.7)';
+  const LT = D.ltrees || [];
+  for (let i = 0; i < LT.length; i += 4) { const x = (LT[i] / 10 - x0) * res, z = (-LT[i + 1] / 10 - z0) * res, r = LT[i + 3] / 10 * 0.8 * res; g.beginPath(); g.arc(x, z, Math.max(1, r), 0, TAU); g.fill(); }
+  const shade = boxBlur(chan(), w, h, Math.max(1, Math.round(2 * res)), 2);
+  // B: lawn mask (grass blades grow here)
+  g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.fillStyle = '#000'; g.strokeStyle = '#000'; g.lineCap = 'round'; g.lineJoin = 'round';
+  for (const a of W.areas) if (!['grass', 'wood', 'shrub', 'flower', 'farm'].includes(a.kind)) { g.beginPath(); a.rings.forEach(ring); g.fill('evenodd'); }
+  const line = (pts, wd) => { g.lineWidth = wd * res; g.beginPath(); g.moveTo((pts[0] - x0) * res, (pts[1] - z0) * res); for (let i = 2; i < pts.length; i += 2) g.lineTo((pts[i] - x0) * res, (pts[i + 1] - z0) * res); g.stroke(); };
+  for (const e of W.roadEdges) line(e.pts, e.w + 1.2);
+  for (const e of W.pathEdges) line(e.pts, e.w + 0.5);
+  for (const [w10, p] of D.wl) line(dec(p), w10 / 10 + 1);
+  g.beginPath(); for (const B of W.bld) if (!B.part || B.mh < 1) ring(B.rings[0]); g.fill('evenodd');
+  const lawn = chan();
+  const px = new Uint8Array(w * h * 4);
+  for (let i = 0; i < w * h; i++) { px[i * 4] = Math.min(255, ao[i] * (1 - foot[i] * 0.6) * 255); px[i * 4 + 1] = Math.min(255, shade[i] * 255); px[i * 4 + 2] = lawn[i] > 0.5 ? 255 : 0; px[i * 4 + 3] = 255; }
+  const t = new THREE.DataTexture(px, w, h, THREE.RGBAFormat); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearFilter; t.needsUpdate = true;
+  GAO.tex.value = t; GAO.rect.value.set(x0, z0, 1 / wm, 1 / hm); GAO.data = { px, w, h, x0, z0, res };
+}
+function gaoAt(x, z) { const G = GAO.data; if (!G) return [0, 0, 1]; const i = Math.floor((x - G.x0) * G.res), j = Math.floor((z - G.z0) * G.res); if (i < 0 || j < 0 || i >= G.w || j >= G.h) return [0, 0, 1]; const k = (j * G.w + i) * 4; return [G.px[k] / 255, G.px[k + 1] / 255, G.px[k + 2] / 255]; }
 function polyLen(p) { let L = 0; for (let i = 0; i < p.length / 2 - 1; i++) L += Math.hypot(p[2 * i + 2] - p[2 * i], p[2 * i + 3] - p[2 * i + 1]); return L; }
 function nearPath(x, z, d) {
   const ci = Math.floor(x / 20), cj = Math.floor(z / 20);

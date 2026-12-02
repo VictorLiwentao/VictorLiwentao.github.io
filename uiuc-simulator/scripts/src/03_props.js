@@ -24,59 +24,6 @@ function updateProx(force) {
 function freeSpot(x, z, r = 1.5) { if (insideBuilding(x, z)) return false; const ci = Math.floor(x / GCELL), cj = Math.floor(z / GCELL); const L = W.segGrid.get(gkey(ci, cj)); if (L) for (const s of L) { const S = W.segs; if (segDist(x, z, S[s * 5], S[s * 5 + 1], S[s * 5 + 2], S[s * 5 + 3])[0] < r) return false; } return true; }
 function inBounds(x, z, m = 0) { const b = W.bounds; return x > b.x0 - m && x < b.x1 + m && z > b.z0 - m && z < b.z1 + m; }
 
-// ---------------------------------------------------------------- trees
-function buildTrees() {
-  const T = [];
-  for (let i = 0; i < D.trees.length; i += 2) { const x = D.trees[i] / 10, z = -D.trees[i + 1] / 10; if (!insideBuilding(x, z)) T.push([x, z, hash(i * 17 + 3)]); }
-  // extra trees on modest lawns (residential blocks feel bare without them)
-  _seed = 777;
-  for (const a of W.areas) {
-    if (a.kind !== 'grass' && a.kind !== 'wood') continue;
-    const r = a.rings[0], A = Math.abs(ringArea(r)); if (A > 60000 && a.kind !== 'wood') continue;
-    const dens = a.kind === 'wood' ? 1 / 70 : 1 / 700; let n = Math.min(400, Math.floor(A * dens * Q.trees));
-    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < r.length; i += 2) { x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); z0 = Math.min(z0, r[i + 1]); z1 = Math.max(z1, r[i + 1]); }
-    let tries = n * 4;
-    while (n > 0 && tries-- > 0) { const x = lerp(x0, x1, rnd()), z = lerp(z0, z1, rnd()); if (!pip(x, z, r) || !inBounds(x, z)) continue; if (nearPath(x, z, 3.2) || !freeSpot(x, z, 3)) continue; T.push([x, z, rnd()]); n--; }
-  }
-  const N = T.length;
-  const trunkG = new THREE.CylinderGeometry(0.16, 0.26, 1, 6).translate(0, 0.5, 0);
-  const leafG = new THREE.IcosahedronGeometry(1, 1);
-  const coneG = new THREE.ConeGeometry(1, 1, 8).translate(0, 0.5, 0);
-  const trunk = inst(trunkG, new THREE.MeshLambertMaterial({ color: 0x5a4636 }), N);
-  const leafMat = patchMat(new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true }), { snow: 0.9, leaf: true });
-  const leaves = inst(leafG, leafMat, N); const cones = inst(coneG, patchMat(new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true }), { snow: 0.32, leaf: true }), N);
-  let ci = 0, li = 0;
-  const info = [];
-  T.forEach(([x, z, h], i) => {
-    const conifer = h < 0.14; const th = 2.2 + hash(i * 7) * 2.4, r = 2.2 + hash(i * 11) * 2.6;
-    setInst(trunk, i, x, 0, z, 0, 1, conifer ? th * 0.6 : th, 1);
-    if (conifer) { setInst(cones, ci, x, th * 0.45, z, h * 9, r * 0.75, r * 2.6, r * 0.75); info.push({ c: 1, k: ci++, x, z, th, r, h }); }
-    else { info.push({ c: 0, k: li, x, z, th, r, h }); li++; }
-  });
-  leaves.count = li; cones.count = ci;
-  PROPS.trees = { trunk, leaves, cones, info, pos: T };
-  applySeasonTrees();
-  const R = Q.dd * 0.55; PROPS.trees.px = [new ProxInst(trunk, R), new ProxInst(leaves, R), new ProxInst(cones, R)];
-}
-const FALL = ['#d4561e', '#e39a2a', '#c23a20', '#efc23c', '#9aa03a', '#b8682a', '#e8b33a'].map(COL);
-function applySeasonTrees() {
-  const t = PROPS.trees; if (!t) return; const s = ENV.season; const c = new THREE.Color();
-  if (t.px) for (const x of t.px) x.restore();
-  for (const o of t.info) {
-    if (o.c) { c.set('#2f5a34').offsetHSL(0, 0, (o.h - 0.07) * 0.6); t.cones.setColorAt(o.k, c); continue; }
-    let sc = 1, y = o.th + o.r * 0.55;
-    if (s === 'spring') c.setHSL(0.27 + o.h * 0.05, 0.5, 0.42 + o.h * 0.1);
-    else if (s === 'summer') c.setHSL(0.28 + o.h * 0.04, 0.45, 0.3 + o.h * 0.08);
-    else if (s === 'fall') c.copy(FALL[Math.floor(o.h * 997) % FALL.length]).offsetHSL(0, 0, (o.h - 0.5) * 0.06);
-    else { c.set('#8b7d70').offsetHSL(0, 0, (o.h - 0.5) * 0.08); sc = 0.6; }
-    setInst(t.leaves, o.k, o.x, y, o.z, o.h * 6, o.r * sc, o.r * 0.85 * sc, o.r * sc);
-    t.leaves.setColorAt(o.k, c);
-  }
-  t.leaves.instanceMatrix.needsUpdate = true; if (t.leaves.instanceColor) t.leaves.instanceColor.needsUpdate = true; if (t.cones.instanceColor) t.cones.instanceColor.needsUpdate = true;
-  t.leaves.material.opacity = 1;
-  if (t.px) { for (const x of t.px) x.capture(); updateProx(true); }
-}
-
 // ---------------------------------------------------------------- street lamps (+ ground glow)
 function glowTex() { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,214,150,0.9)'); g.addColorStop(0.5, 'rgba(255,190,120,0.3)'); g.addColorStop(1, 'rgba(255,180,110,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); }
 function buildLamps() {
@@ -95,15 +42,19 @@ function buildLamps() {
     if (L.length > 3200) break;
   }
   const N = L.length;
-  const pole = inst(new THREE.CylinderGeometry(0.06, 0.09, 4.2, 6).translate(0, 2.1, 0), new THREE.MeshLambertMaterial({ color: 0x23292e }), N);
-  const headMat = new THREE.MeshLambertMaterial({ color: 0xf4efe2, emissive: 0xffd48a, emissiveIntensity: 0 });
-  const head = inst(new THREE.CylinderGeometry(0.17, 0.25, 0.5, 8).translate(0, 4.4, 0), headMat, N, false);
+  // acorn post-top lantern on a fluted cast-iron pole
+  const poleG = mergeGeoms([cyl(0.2, 0.24, 0.5, 8, 0, 0.25, 0, '#1f2a26'), cyl(0.13, 0.17, 0.25, 8, 0, 0.62, 0, '#1f2a26'), cyl(0.055, 0.075, 3.2, 6, 0, 2.3, 0, '#1f2a26'), cyl(0.12, 0.08, 0.16, 8, 0, 3.94, 0, '#1f2a26'), G(new THREE.ConeGeometry(0.15, 0.22, 8), 0, 4.82, 0, '#1f2a26')], true);
+  const pole = inst(poleG, pbrMat(new THREE.MeshStandardMaterial({ vertexColors: true }), 0.6), N);
+  pole.geometry.setAttribute('pbr', new THREE.BufferAttribute(new Float32Array(pole.geometry.attributes.position.count * 2).map((_, i) => i % 2 ? 0.7 : 0.45), 2));
+  const headMat = new THREE.MeshStandardMaterial({ color: 0xf4efe2, emissive: 0xffd48a, emissiveIntensity: 0, roughness: 0.25, metalness: 0, transparent: false });
+  const acorn = new THREE.LatheGeometry([[0, 0], [0.1, 0.01], [0.18, 0.09], [0.22, 0.24], [0.21, 0.4], [0.16, 0.56], [0.08, 0.68], [0, 0.72]].map(([r, y]) => new THREE.Vector2(r, y)), 10).translate(0, 4.02, 0);
+  const head = inst(acorn, headMat, N, false);
   const glowMat = new THREE.MeshBasicMaterial({ map: glowTex(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 });
   const glow = inst(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), glowMat, N, false); glow.receiveShadow = false; glow.renderOrder = 5;
   L.forEach(([x, z], i) => { setInst(pole, i, x, 0, z, 0, 1); setInst(head, i, x, 0, z, 0, 1); setInst(glow, i, x, 0.06, z, 0, 11, 1, 11); });
   PROPS.lamps = { headMat, glowMat, pos: L };
-  const R = Q.dd * 0.45; new ProxInst(pole, R); new ProxInst(head, R); new ProxInst(glow, R);
-  envListeners.push(() => { const n = smooth(0.25, 0.6, ENV.night); headMat.emissiveIntensity = n * 2.2; glowMat.opacity = n * 0.85; });
+  const R = Math.min(380, Q.dd * 0.3); new ProxInst(pole, R); new ProxInst(head, R); new ProxInst(glow, R);
+  envListeners.push(() => { const n = smooth(0.25, 0.6, ENV.night); headMat.emissiveIntensity = n * 4.5; headMat.color.setScalar(1 - n * 0.6); glowMat.opacity = n * 0.85; });
 }
 
 // ---------------------------------------------------------------- benches, picnic tables, bike racks, flags, fountains
@@ -338,10 +289,16 @@ function applySeasonCorn() {
 // ---------------------------------------------------------------- parked cars
 const CAR_COLS = ['#c9ccd1', '#2b2f36', '#f2f2f0', '#7d1f22', '#1f3b63', '#5b6066', '#9aa0a6', '#3a5a40', '#b8862b', '#e7e3da'].map(COL);
 function carGeom() {
-  const wheel = (x, z) => G(new THREE.CylinderGeometry(0.33, 0.33, 0.25, 6), x, 0.33, z, '#111', 0, 0, Math.PI / 2);
-  return mergeGeoms([box(1.8, 0.7, 4.3, 0, 0.55, 0, '#ffffff'), box(1.6, 0.55, 2.2, 0, 1.15, -0.2, '#ffffff'), box(1.62, 0.42, 2.0, 0, 1.13, -0.2, '#20252b'),
-    wheel(0.85, 1.35), wheel(-0.85, 1.35), wheel(0.85, -1.35), wheel(-0.85, -1.35)], true);
+  // extruded side profile (length along z), cabin glass, roof panel, wheels with hubs; per-vertex PBR (paint / glass / rubber)
+  const ext = (pts, width, bevel, col, pb) => { const s = new THREE.Shape(pts.map(([u, v]) => new THREE.Vector2(u, v))); const g = new THREE.ExtrudeGeometry(s, { depth: width - bevel * 2, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2, curveSegments: 1 }); g.translate(0, 0, -(width - bevel * 2) / 2); g.rotateY(-Math.PI / 2); g.userData.color = COL(col); g.userData.pbr = pb; g.deleteAttribute('uv'); return g; };
+  const body = ext([[-2.2, 0.3], [2.2, 0.3], [2.27, 0.58], [2.18, 0.84], [1.3, 0.97], [-1.72, 1.0], [-2.2, 0.93], [-2.28, 0.6]], 1.78, 0.07, '#ffffff', [0.3, 0.5]);
+  const cabin = ext([[1.28, 0.95], [0.48, 1.36], [-0.92, 1.38], [-1.7, 0.98]], 1.58, 0.05, '#0d1116', [0.05, 0.0]);
+  const roof = G(rbox(1.36, 0.05, 1.32, 0.4), 0, 1.395, -0.22, '#ffffff'); roof.userData.pbr = [0.3, 0.5];
+  const wheel = (x, z) => { const t = G(new THREE.CylinderGeometry(0.34, 0.34, 0.24, 10, 1, true), x, 0.34, z, '#121212', 0, 0, Math.PI / 2); t.userData.pbr = [0.9, 0]; const h = G(new THREE.CylinderGeometry(0.22, 0.22, 0.25, 8), x * 1.01, 0.34, z, '#9a9ea3', 0, 0, Math.PI / 2); h.userData.pbr = [0.35, 0.9]; return [t, h]; };
+  const lamp = (x, z, c) => { const g = G(rbox(0.36, 0.1, 0.06, 0.4), x, 0.78, z, c); g.userData.pbr = [0.2, 0]; return g; };
+  return mergeGeoms([body, cabin, roof, ...wheel(0.82, 1.38), ...wheel(-0.82, 1.38), ...wheel(0.82, -1.36), ...wheel(-0.82, -1.36), lamp(0.6, 2.27, '#f4f2ea'), lamp(-0.6, 2.27, '#f4f2ea'), lamp(0.62, -2.27, '#b3121a'), lamp(-0.62, -2.27, '#b3121a')], true);
 }
+const carMat = (snow = 0) => pbrMat(new THREE.MeshStandardMaterial({ vertexColors: true }), snow);
 function buildParked() {
   const spots = [];
   for (const a of W.areas) {
@@ -353,8 +310,8 @@ function buildParked() {
     }
     if (spots.length > 2400) break;
   }
-  const m = inst(carGeom(), new THREE.MeshLambertMaterial({ vertexColors: true }), spots.length, false);
+  const m = inst(carGeom(), carMat(1), spots.length, false);
   spots.forEach(([x, z, a], i) => { setInst(m, i, x, 0, z, a, 1); m.setColorAt(i, CAR_COLS[Math.floor(hash(i * 5) * CAR_COLS.length)]); });
   m.material = snowify(m.material, 1);
-  new ProxInst(m, Q.dd * 0.45);
+  new ProxInst(m, Math.min(450, Q.dd * 0.35));
 }

@@ -15,38 +15,38 @@ function makeAvatar(ch) {
   const hips = new THREE.Group(); hips.position.y = 0.92; g.add(hips); P.hips = hips;
   for (const s of [-1, 1]) {
     const leg = new THREE.Group(); leg.position.set(0.11 * s, 0, 0); hips.add(leg);
-    mk(new THREE.BoxGeometry(0.17, 0.82, 0.19).translate(0, -0.41, 0), pants, 0, 0, 0, leg);
-    mk(new THREE.BoxGeometry(0.19, 0.1, 0.3).translate(0, -0.87, 0.05), shoe, 0, 0, 0, leg);
+    mk(rbox(0.17, 0.82, 0.19).translate(0, -0.41, 0), pants, 0, 0, 0, leg);
+    mk(rbox(0.19, 0.1, 0.3).translate(0, -0.87, 0.05), shoe, 0, 0, 0, leg);
     P[s < 0 ? 'legL' : 'legR'] = leg;
   }
   const torso = new THREE.Group(); hips.add(torso); P.torso = torso;
-  mk(new THREE.BoxGeometry(0.48, 0.62, 0.27).translate(0, 0.31, 0), top, 0, 0, 0, torso);
-  if (ch.style === 'hoodie') { mk(new THREE.BoxGeometry(0.36, 0.2, 0.12), top, 0, 0.58, -0.17, torso); mk(new THREE.BoxGeometry(0.3, 0.14, 0.02), lam(new THREE.Color(TOPS[ch.top]).multiplyScalar(0.8)), 0, 0.2, 0.14, torso); }
+  mk(rbox(0.48, 0.62, 0.27).translate(0, 0.31, 0), top, 0, 0, 0, torso);
+  if (ch.style === 'hoodie') { mk(rbox(0.36, 0.2, 0.12), top, 0, 0.58, -0.17, torso); mk(rbox(0.3, 0.14, 0.02), lam(new THREE.Color(TOPS[ch.top]).multiplyScalar(0.8)), 0, 0.2, 0.14, torso); }
   if (ch.style === 'jersey') { const c = document.createElement('canvas'); c.width = 64; c.height = 64; const x = c.getContext('2d'); x.fillStyle = TOPS[ch.top]; x.fillRect(0, 0, 64, 64); x.fillStyle = ch.top === 2 ? '#13294b' : '#ffffff'; x.font = '700 34px Montserrat, sans-serif'; x.textAlign = 'center'; x.fillText('67', 32, 46); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; mk(new THREE.PlaneGeometry(0.36, 0.36), new THREE.MeshLambertMaterial({ map: t }), 0, 0.33, -0.137, torso).rotation.y = Math.PI; }
-  if (ch.pack >= 0) { const pc = [null, '#13294b', '#ff5f05', '#2b2b2b', '#6b8e5a', '#9c2a2a'][ch.pack] || '#13294b'; if (pc) mk(new THREE.BoxGeometry(0.38, 0.44, 0.17).translate(0, 0.3, -0.21), lam(pc), 0, 0, 0, torso); }
-  P.scarf = mk(new THREE.BoxGeometry(0.42, 0.1, 0.32), lam('#ff5f05'), 0, 0.6, 0.0, torso); P.scarf.visible = false;
+  if (ch.pack >= 0) { const pc = [null, '#13294b', '#ff5f05', '#2b2b2b', '#6b8e5a', '#9c2a2a'][ch.pack] || '#13294b'; if (pc) mk(rbox(0.38, 0.44, 0.17).translate(0, 0.3, -0.21), lam(pc), 0, 0, 0, torso); }
+  P.scarf = mk(rbox(0.42, 0.1, 0.32), lam('#ff5f05'), 0, 0.6, 0.0, torso); P.scarf.visible = false;
   for (const s of [-1, 1]) {
     const arm = new THREE.Group(); arm.position.set(0.31 * s, 0.56, 0); torso.add(arm);
-    mk(new THREE.BoxGeometry(0.13, 0.4, 0.15).translate(0, -0.2, 0), top, 0, 0, 0, arm);
-    mk(new THREE.BoxGeometry(0.12, 0.22, 0.13).translate(0, -0.5, 0), ch.style === 'hoodie' ? top : skin, 0, 0, 0, arm);
-    mk(new THREE.BoxGeometry(0.11, 0.1, 0.12).translate(0, -0.66, 0), skin, 0, 0, 0, arm);
+    mk(rbox(0.13, 0.4, 0.15).translate(0, -0.2, 0), top, 0, 0, 0, arm);
+    mk(rbox(0.12, 0.22, 0.13).translate(0, -0.5, 0), ch.style === 'hoodie' ? top : skin, 0, 0, 0, arm);
+    mk(rbox(0.11, 0.1, 0.12).translate(0, -0.66, 0), skin, 0, 0, 0, arm);
     P[s < 0 ? 'armL' : 'armR'] = arm;
   }
   const head = new THREE.Group(); head.position.y = 0.66; torso.add(head); P.head = head;
-  mk(new THREE.BoxGeometry(0.1, 0.08, 0.1), skin, 0, 0.0, 0, head);
-  mk(new THREE.BoxGeometry(0.3, 0.32, 0.3).translate(0, 0.2, 0), skin, 0, 0, 0, head);
-  mk(new THREE.BoxGeometry(0.05, 0.06, 0.02), dark, -0.07, 0.22, 0.151, head); mk(new THREE.BoxGeometry(0.05, 0.06, 0.02), dark, 0.07, 0.22, 0.151, head);
-  mk(new THREE.BoxGeometry(0.08, 0.025, 0.02), lam('#b5654f'), 0, 0.11, 0.151, head);
-  if (ch.glasses) { mk(new THREE.BoxGeometry(0.26, 0.08, 0.02), lam('#1a1a1a'), 0, 0.22, 0.165, head); }
+  mk(rbox(0.1, 0.08, 0.1), skin, 0, 0.0, 0, head);
+  mk(rbox(0.3, 0.33, 0.31, 0.47, 3).translate(0, 0.2, 0), skin, 0, 0, 0, head);
+  mk(rbox(0.05, 0.06, 0.02), dark, -0.07, 0.22, 0.151, head); mk(rbox(0.05, 0.06, 0.02), dark, 0.07, 0.22, 0.151, head);
+  mk(rbox(0.08, 0.025, 0.02), lam('#b5654f'), 0, 0.11, 0.151, head);
+  if (ch.glasses) { mk(rbox(0.26, 0.08, 0.02), lam('#1a1a1a'), 0, 0.22, 0.165, head); }
   const hm = hair;
   const H = ch.hair;
-  if (H === 'short' || H === 'long' || H === 'bun' || H === 'curly') { mk(new THREE.BoxGeometry(0.32, 0.1, 0.32).translate(0, 0.38, 0), hm, 0, 0, 0, head); mk(new THREE.BoxGeometry(0.32, 0.22, 0.08).translate(0, 0.27, -0.13), hm, 0, 0, 0, head); mk(new THREE.BoxGeometry(0.04, 0.12, 0.3).translate(-0.155, 0.31, 0), hm, 0, 0, 0, head); mk(new THREE.BoxGeometry(0.04, 0.12, 0.3).translate(0.155, 0.31, 0), hm, 0, 0, 0, head); }
-  if (H === 'long') mk(new THREE.BoxGeometry(0.33, 0.42, 0.1).translate(0, 0.12, -0.15), hm, 0, 0, 0, head);
+  if (H === 'short' || H === 'long' || H === 'bun' || H === 'curly') { mk(rbox(0.32, 0.1, 0.32).translate(0, 0.38, 0), hm, 0, 0, 0, head); mk(rbox(0.32, 0.22, 0.08).translate(0, 0.27, -0.13), hm, 0, 0, 0, head); mk(rbox(0.04, 0.12, 0.3).translate(-0.155, 0.31, 0), hm, 0, 0, 0, head); mk(rbox(0.04, 0.12, 0.3).translate(0.155, 0.31, 0), hm, 0, 0, 0, head); }
+  if (H === 'long') mk(rbox(0.33, 0.42, 0.1).translate(0, 0.12, -0.15), hm, 0, 0, 0, head);
   if (H === 'bun') mk(new THREE.SphereGeometry(0.09, 8, 6), hm, 0, 0.45, -0.1, head);
   if (H === 'curly') for (let i = 0; i < 9; i++) mk(new THREE.SphereGeometry(0.08, 6, 5), hm, Math.cos(i * 0.7) * 0.12, 0.4 + Math.sin(i * 1.3) * 0.03, Math.sin(i * 0.7) * 0.12 - 0.02, head);
-  if (H === 'buzz') mk(new THREE.BoxGeometry(0.31, 0.04, 0.31).translate(0, 0.37, 0), hm, 0, 0, 0, head);
-  if (H === 'cap') { mk(new THREE.BoxGeometry(0.33, 0.12, 0.33).translate(0, 0.38, 0), lam('#13294b'), 0, 0, 0, head); mk(new THREE.BoxGeometry(0.3, 0.03, 0.18).translate(0, 0.34, 0.22), lam('#ff5f05'), 0, 0, 0, head); }
-  if (H === 'beanie') { mk(new THREE.BoxGeometry(0.33, 0.17, 0.33).translate(0, 0.39, 0), lam('#ff5f05'), 0, 0, 0, head); mk(new THREE.SphereGeometry(0.06, 6, 5), lam('#13294b'), 0, 0.5, 0, head); }
+  if (H === 'buzz') mk(rbox(0.31, 0.04, 0.31).translate(0, 0.37, 0), hm, 0, 0, 0, head);
+  if (H === 'cap') { mk(rbox(0.33, 0.12, 0.33).translate(0, 0.38, 0), lam('#13294b'), 0, 0, 0, head); mk(rbox(0.3, 0.03, 0.18).translate(0, 0.34, 0.22), lam('#ff5f05'), 0, 0, 0, head); }
+  if (H === 'beanie') { mk(rbox(0.33, 0.17, 0.33).translate(0, 0.39, 0), lam('#ff5f05'), 0, 0, 0, head); mk(new THREE.SphereGeometry(0.06, 6, 5), lam('#13294b'), 0, 0.5, 0, head); }
   g.userData.P = P;
   return g;
 }

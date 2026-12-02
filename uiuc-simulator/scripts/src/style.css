@@ -244,3 +244,6 @@ kbd{display:inline-block;min-width:1.6em;padding:1px 6px;margin-right:6px;border
 #guide .btn{border-color:#c9d2e0;color:var(--b);background:#fff}#guide .btn.pri{background:var(--o);border-color:var(--o);color:#fff}
 .gfine{margin:0;padding:0 14px 10px;font-size:12px;color:#7a879b}
 @media (max-width:700px){#guide{left:10px;right:10px;width:auto;height:min(70vh,560px)}.chips button span{display:none}}
+
+.srcs { margin: 10px 0 0; padding-left: 18px; display: grid; gap: 8px; font-size: 15px; line-height: 1.45; }
+.srcs b { color: #13294b; }

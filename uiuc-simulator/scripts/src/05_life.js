@@ -5,14 +5,14 @@ function buildCrowd() {
   const N = 160;
   const mat = snowify(new THREE.MeshLambertMaterial({ color: 0xffffff }), 0);
   const parts = {
-    torso: inst(new THREE.BoxGeometry(0.46, 0.6, 0.26).translate(0, 0.3, 0), mat, N),
-    head: inst(new THREE.BoxGeometry(0.28, 0.3, 0.28).translate(0, 0.15, 0), mat, N),
-    hair: inst(new THREE.BoxGeometry(0.3, 0.12, 0.3).translate(0, 0.06, -0.01), mat, N),
-    legL: inst(new THREE.BoxGeometry(0.16, 0.86, 0.18).translate(0, -0.43, 0), mat, N),
-    legR: inst(new THREE.BoxGeometry(0.16, 0.86, 0.18).translate(0, -0.43, 0), mat, N),
-    armL: inst(new THREE.BoxGeometry(0.12, 0.6, 0.13).translate(0, -0.3, 0), mat, N),
-    armR: inst(new THREE.BoxGeometry(0.12, 0.6, 0.13).translate(0, -0.3, 0), mat, N),
-    pack: inst(new THREE.BoxGeometry(0.36, 0.42, 0.16).translate(0, 0.3, -0.2), mat, N)
+    torso: inst(rbox(0.46, 0.6, 0.26, 0.42, 1).translate(0, 0.3, 0), mat, N),
+    head: inst(rbox(0.28, 0.31, 0.29, 0.47, 2).translate(0, 0.15, 0), mat, N),
+    hair: inst(rbox(0.3, 0.12, 0.3, 0.42, 1).translate(0, 0.06, -0.01), mat, N),
+    legL: inst(rbox(0.16, 0.86, 0.18, 0.42, 1).translate(0, -0.43, 0), mat, N),
+    legR: inst(rbox(0.16, 0.86, 0.18, 0.42, 1).translate(0, -0.43, 0), mat, N),
+    armL: inst(rbox(0.12, 0.6, 0.13, 0.42, 1).translate(0, -0.3, 0), mat, N),
+    armR: inst(rbox(0.12, 0.6, 0.13, 0.42, 1).translate(0, -0.3, 0), mat, N),
+    pack: inst(rbox(0.36, 0.42, 0.16, 0.42, 1).translate(0, 0.3, -0.2), mat, N)
   };
   for (const k in parts) parts[k].castShadow = k === 'torso' || k === 'legL' || k === 'legR';
   const people = [];
@@ -204,7 +204,7 @@ function updateBuses(dt) {
 
 // ---------------------------------------------------------------- traffic
 function buildTraffic() {
-  const N = 40; const m = inst(carGeom(), snowify(new THREE.MeshLambertMaterial({ vertexColors: true }), 1), N);
+  const N = 40; const m = inst(carGeom(), carMat(1), N);
   const cars = []; for (let i = 0; i < N; i++) { cars.push({ i, on: false, e: 0, dir: 1, t: 0, v: 8 + hash(i) * 4 }); m.setColorAt(i, CAR_COLS[Math.floor(hash(i * 7 + 1) * CAR_COLS.length)]); }
   LIFE.traffic = { m, cars };
 }
