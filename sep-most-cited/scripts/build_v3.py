@@ -28,7 +28,7 @@ DESC_FIX = {'Kumārila Bhaṭṭa': 'Indian Mīmāṃsā philosopher', 'Sophie d
             'Leo Strauss': 'German-American political philosopher', 'Radulphus Brito': 'Medieval philosopher and grammarian'}
 LIFE_FIX = {'Galen': (129, 216)}
 TRAD_FIX = {'Leo Strauss': 0, 'Gershom Scholem': 0}
-GENDER_FIX = {'Q188569': 'male'}   # William Godwin: Wikidata currently says female
+GENDER_FIX = {}   # William Godwin's Wikidata gender was corrected upstream (Dec 2026)
 
 def tradition(x):
     if x['label'] in TRAD_FIX: return TRAD_FIX[x['label']]

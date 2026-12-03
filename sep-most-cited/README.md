@@ -48,8 +48,7 @@ date; it is not a history of earlier versions of the SEP.
 **Before 1900.** People with their own SEP entry (Wikidata's SEP ID, plus table-of-contents heads matched to Wikidata by name,
 which adds e.g. Adam Smith, Einstein, Hilbert and Bishop Butler), born before 1900 and named in the main text of 5+ other
 entries (bibliographies excluded). Name matching uses the SEP's own head names and variants, and rejects namesakes cited in the
-same entry, surnames used as ordinary words, and later authors cited by surname and year. Counts are approximate. Wikidata
-lists William Godwin as female; this is corrected by hand.
+same entry, surnames used as ordinary words, and later authors cited by surname and year. Counts are approximate.
 
 Spot checks against a raw-text search put most citation counts within one to three entries.
 
